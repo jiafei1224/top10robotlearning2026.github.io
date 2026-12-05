@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 10 in Robot Learning 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a league table for a research field, dense and exact
+   IDEA the standings page of a sports league: tabs per division, rank, team, points
+   PICTURE the standings table itself, ranked rows with citation bars, plus club and nation tables beside it
+   COLOUR black and white plus one mint field (#b8f5d0); at night black ground, mint as ink
+   TYPE Space Grotesk 700 for ranks, titles and figures; Inter for text
+   LAYOUT mint band with title, figures and division tabs; below, standings left, org and country tables right; stacks under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0c);--ink:light-dark(#0b0b0c,#f1f1f1);--mute:light-dark(#5b5f63,#a3a8ad);--line:light-dark(#e4e6e8,#26282b);--mint:#b8f5d0;--band:light-dark(#b8f5d0,#0b0b0c);--bandink:light-dark(#0b0b0c,#b8f5d0);--bar:light-dark(#0b0b0c,#b8f5d0);--soft:light-dark(#f4f5f6,#161719);--chip:light-dark(#eef0f1,#1d1f22)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,.num,.rank{font-family:"Space Grotesk",Inter,system-ui,sans-serif}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:var(--bandink);padding-bottom:0;border-bottom:1px solid var(--line)}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 40px;align-items:end}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin:12px 0 0;max-width:62ch;font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+.fig1 .num{font-size:clamp(26px,3vw,36px);font-weight:700;line-height:1;white-space:nowrap;letter-spacing:-.02em}
+.fig1 .lab{font-size:13px;margin-top:4px}
+nav.tabs{display:flex;gap:4px;margin-top:28px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{flex:none;text-decoration:none;padding:12px 16px 13px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px;color:var(--bandink);white-space:nowrap}
+nav.tabs a span{font-weight:400;opacity:.75;margin-left:6px;font-size:13px}
+nav.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav.tabs a:hover:not([aria-current]){background:color-mix(in srgb,var(--bandink) 10%,transparent)}
+nav.tabs a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,.lb a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.controls input,.controls select{font:inherit;font-size:16px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 12px}
+.controls input{flex:1 1 260px}
+.controls select{flex:0 1 auto;max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 12px}
+.chips button{font:inherit;font-size:13px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:34px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+.count{font-size:13px;color:var(--mute);margin:0 0 8px}
+.rows{border-top:2px solid var(--ink)}
+.board{container-type:inline-size}
+.row{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,13em) 104px;gap:6px 16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+@container (max-width:700px){.row{grid-template-columns:40px minmax(0,1fr) auto}.row .who{grid-column:2/4;grid-row:2}.row .cit{grid-column:3;grid-row:1}.row .main1{grid-column:2}.rank{font-size:18px}.cit .num{font-size:18px}.cbar{width:64px;margin-left:auto}}
+.rank{font-size:22px;font-weight:700;line-height:1.2;color:var(--ink)}
+.rank.lo{color:var(--mute);font-size:18px}
+.t{font-weight:600;font-size:15.5px;line-height:1.35;text-decoration:none}
+.t:hover{text-decoration:underline}
+.meta{font-size:13px;color:var(--mute);margin-top:4px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:12px;background:var(--chip);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.tag.th{background:var(--mint);color:#0b0b0c}
+.who{font-size:13.5px;line-height:1.35}
+.who b{font-weight:600;display:block}
+.who .org{display:block}
+.who .cty{color:var(--mute)}
+.inf{color:var(--mute)}
+.cit{text-align:right}
+.cit .num{font-size:22px;font-weight:700;line-height:1.2;white-space:nowrap}
+.cit .src{font-size:12px;color:var(--mute);white-space:nowrap}
+.cbar{height:6px;background:var(--chip);border-radius:3px;margin-top:6px;overflow:hidden}
+.cbar i{display:block;height:100%;background:var(--bar)}
+.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:16px}
+.pager button{font:inherit;font-weight:600;min-height:44px;min-width:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
+aside{display:grid;gap:28px;position:sticky;top:16px}
+aside h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 0 10px}
+.seg button{font:inherit;font-size:13px;border:0;background:none;color:var(--ink);padding:6px 12px;min-height:34px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lb{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.lb li{border-bottom:1px solid var(--line)}
+.lb a{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;text-decoration:none;cursor:pointer;align-items:center}
+.lb a:hover .nm{text-decoration:underline}
+.lb .r{font-family:"Space Grotesk",sans-serif;font-weight:700;color:var(--mute);font-size:14px}
+.lb .nm{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .v{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:14px;text-align:right;white-space:nowrap}
+.lb .b{grid-column:2/4;height:4px;background:var(--chip);border-radius:2px;overflow:hidden}
+.lb .b i{display:block;height:100%;background:var(--bar)}
+.lb .x{font-size:12px;color:var(--mute);grid-column:2/4}
+.sec{font-size:clamp(24px,2.6vw,30px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+#fullh{margin-top:clamp(32px,4vw,52px);margin-bottom:14px}
+.t10l{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);column-gap:40px;border-top:2px solid var(--ink)}
+@media(min-width:900px){.t10l{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(5,auto)}}
+.t10l li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.t10l .n{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:40px;line-height:.9;letter-spacing:-.03em}
+.t10l li:nth-child(-n+3) .n{color:var(--ink);background:var(--mint);color:#0b0b0c;border-radius:8px;text-align:center;padding:6px 0 4px}
+.t10l .tt{font-weight:600;font-size:15.5px;line-height:1.35;text-decoration:none}
+.t10l .tt:hover{text-decoration:underline}
+.t10l .by{font-size:13px;color:var(--mute);margin-top:3px}
+.t10l .rt{text-align:right}
+.t10l .rt b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px;line-height:1.1;white-space:nowrap}
+.t10l .rt span{font-size:12px;color:var(--mute);white-space:nowrap}
+.note{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;max-width:90ch}
+.empty{padding:40px 0;color:var(--mute)}
+#load{padding:40px 0;font-size:15px}
+@media(max-width:1180px){.main{grid-template-columns:minmax(0,1fr)}aside{position:static;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));order:2}}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){nav.tabs a{padding:10px 12px 11px;font-size:14px}.sub{font-size:14px}.figs{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.fig1 .num{font-size:20px}.fig1 .lab{font-size:12px}.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.controls input{grid-column:1/3}.controls select{width:100%}}
+@media(prefers-reduced-motion:no-preference){.cbar i,.lb .b i{transition:width .35s ease}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 id="title">Top 10 in Robot Learning 2026</h1>
+        <p class="sub" id="sub">Every arXiv paper from 1 January to 4 December 2026 on robot learning, robotics foundation models, agentic robotics, and datasets and benchmarks, ranked by citations. Organization and country are the last author's.</p>
+      </div>
+      <div class="figs" id="figs" aria-live="polite"></div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Themes"></nav>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <div id="load">Loading papers…</div>
+    <div id="app" hidden>
+      <section class="t10" aria-labelledby="t10h">
+        <h2 id="t10h" class="sec">The 10 fastest-cited papers</h2>
+        <p class="count" id="t10s">Ranked by citations per day since the paper first appeared on arXiv.</p>
+        <ol class="t10l" id="top10"></ol>
+      </section>
+      <h2 class="sec" id="fullh">Full leaderboard</h2>
+      <div class="controls">
+        <input id="q" type="search" placeholder="Search title, author or organization" aria-label="Search title, author or organization">
+        <select id="sort" aria-label="Sort">
+          <option value="rate">Highest citation rate</option>
+          <option value="cites">Most citations (total)</option>
+          <option value="new">Newest first</option>
+          <option value="old">Oldest first</option>
+        </select>
+        <select id="topic" aria-label="Topic"></select>
+        <select id="country" aria-label="Country"></select>
+        <select id="month" aria-label="Month"></select>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="main">
+        <section class="board" aria-labelledby="standings">
+          <h2 id="standings" style="position:absolute;left:-9999px">Paper standings</h2>
+          <p class="count" id="count"></p>
+          <div class="rows" id="rows"></div>
+          <div class="pager">
+            <button id="prev" type="button">Previous</button>
+            <span id="pinfo" class="count" style="margin:0"></span>
+            <button id="next" type="button">Next</button>
+          </div>
+        </section>
+        <aside>
+          <div>
+            <h2>Top organizations</h2>
+            <div class="seg" role="group" aria-label="Rank organizations by">
+              <button type="button" data-m="n" aria-pressed="true">Papers</button>
+              <button type="button" data-m="c" aria-pressed="false">Citations/day</button>
+            </div>
+            <ol class="lb" id="orgs"></ol>
+          </div>
+          <div>
+            <h2>Top countries</h2>
+            <div class="seg" role="group" aria-label="Rank countries by">
+              <button type="button" data-m="n" aria-pressed="true">Papers</button>
+              <button type="button" data-m="c" aria-pressed="false">Citations/day</button>
+            </div>
+            <ol class="lb" id="ctys"></ol>
+          </div>
+        </aside>
+      </div>
+      <p class="note" id="note"></p>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+const THEMES = [
+  {k: "all", h: "all", name: "All themes"},
+  {k: "R", h: "robot-learning", name: "Robot learning"},
+  {k: "F", h: "foundation-models", name: "Foundation models"},
+  {k: "A", h: "agentic-robotics", name: "Agentic robotics"},
+  {k: "D", h: "datasets-benchmarks", name: "Datasets & benchmarks"}
+];
+const TNAME = {R: "Robot learning", F: "Foundation models", A: "Agentic robotics", D: "Datasets & benchmarks"};
+const PER = 50;
+const SRCNAME = {v: "Read from the paper's author block on arXiv", p: "From the paper's OpenAlex record", a: "From the author's OpenAlex profile, not the paper", r: "From raw affiliation text in OpenAlex"};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const fmt = n => Number(n).toLocaleString("en-US");
+let regionNames = null;
+try { regionNames = new Intl.DisplayNames(["en"], {type: "region"}); } catch (e) {}
+const cname = cc => { if (!cc) return ""; try { return (regionNames && regionNames.of(cc)) || cc; } catch (e) { return cc; } };
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const $ = id => document.getElementById(id);
+
+let P = [], META = {};
+const st = {theme: "all", q: "", sort: "rate", topic: "", country: "", month: "", org: "", page: 0, om: "n", cm: "n"};
+try { const s = JSON.parse(localStorage.getItem("lb-state") || "{}"); if (s.sort) st.sort = s.sort; if (s.om) st.om = s.om; if (s.cm) st.cm = s.cm; } catch (e) {}
+const save = () => { try { localStorage.setItem("lb-state", JSON.stringify({sort: st.sort, om: st.om, cm: st.cm})); } catch (e) {} };
+
+function themeFromHash() {
+  const h = location.hash.replace("#", "");
+  const t = THEMES.find(x => x.h === h);
+  return t ? t.k : "all";
+}
+
+function base(except) {
+  const q = st.q.trim().toLowerCase();
+  return P.filter(p =>
+    (st.theme === "all" || p.th.includes(st.theme)) &&
+    (!q || p._s.includes(q)) &&
+    (!st.topic || p.g.includes(st.topic)) &&
+    (except === "country" || !st.country || p.cc === st.country) &&
+    (!st.month || p.d.slice(0, 7) === st.month) &&
+    (except === "org" || !st.org || p.o === st.org));
+}
+
+function renderTabs() {
+  $("tabs").innerHTML = THEMES.map(t => {
+    const n = t.k === "all" ? P.length : P.filter(p => p.th.includes(t.k)).length;
+    return `<a href="#${t.h}" ${st.theme === t.k ? 'aria-current="page"' : ""}>${esc(t.name)}<span>${fmt(n)}</span></a>`;
+  }).join("");
+}
+
+function renderFigs(list) {
+  const cites = list.reduce((s, p) => s + p.c, 0);
+  const orgs = new Set(list.filter(p => p.o).map(p => p.o)).size;
+  const ctys = new Set(list.filter(p => p.cc).map(p => p.cc)).size;
+  const known = list.length ? Math.round(100 * list.filter(p => p.o).length / list.length) : 0;
+  const figs = [[fmt(list.length), "papers"], [fmt(cites), "citations"], [fmt(orgs), "organizations"], [fmt(ctys), "countries"]];
+  $("figs").innerHTML = figs.map(f => `<div class="fig1"><div class="num">${f[0]}</div><div class="lab">${f[1]}</div></div>`).join("");
+  $("count").textContent = `${fmt(list.length)} papers · last-author affiliation known for ${known}%`;
+}
+
+const fmtRate = r => r >= 10 ? r.toFixed(1) : r >= 1 ? r.toFixed(2) : r.toFixed(3);
+const KEY = {rate: p => p.r, cites: p => p.c};
+function sortList(list) {
+  const l = list.slice();
+  if (st.sort === "rate") l.sort((a, b) => b.r - a.r || b.c - a.c || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+  else if (st.sort === "cites") l.sort((a, b) => b.c - a.c || b.r - a.r);
+  else if (st.sort === "new") l.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.c - a.c));
+  else l.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : b.c - a.c));
+  return l;
+}
+
+function renderRows(list) {
+  const pages = Math.max(1, Math.ceil(list.length / PER));
+  st.page = Math.min(st.page, pages - 1);
+  const start = st.page * PER, slice = list.slice(start, start + PER);
+  // bars are scaled to the top paper of the current list on the citation rate
+  const max = Math.max(1e-9, ...list.map(p => p.r));
+  // competition ranking (1, 2, 2, 4) on the sort key
+  let ranks = [];
+  const key = KEY[st.sort];
+  if (key) {
+    let r = 0, prev = null;
+    for (let i = 0; i < start + slice.length; i++) { const v = key(list[i]); if (v !== prev) { r = i + 1; prev = v; } if (i >= start) ranks.push(r); }
+  } else ranks = slice.map((_, i) => start + i + 1);
+  $("rows").innerHTML = slice.length ? slice.map((p, i) => {
+    const th = p.th.split("").map(k => `<span class="tag th">${esc(TNAME[k])}</span>`).join("");
+    const tg = p.g.slice(0, 4).map(t => `<span class="tag">${esc(t)}</span>`).join("");
+    const authors = p.n > 1 ? `${esc(p.a)} et al. (${p.n} authors)` : esc(p.a);
+    const venue = p.v ? ` · ${esc(p.v)}` : "";
+    const code = p.k ? ` · <a href="${esc(p.k)}" target="_blank" rel="noopener">code</a>` : "";
+    const org = p.o ? `<span class="org" title="${esc(SRCNAME[p.os] || "")}">${esc(p.o)}${p.os === "a" ? '<span class="inf"> *</span>' : ""}</span>` : `<span class="org inf">Affiliation not found</span>`;
+    const cty = p.cc ? `<span class="cty">${esc(cname(p.cc))}</span>` : "";
+    const src = `${fmt(p.c)} in ${fmt(p.days)} days`;
+    const srcT = `Semantic Scholar ${p.cs == null ? "n/a" : p.cs} · OpenAlex ${p.co == null ? "n/a" : p.co}`;
+    const rk = ranks[i];
+    return `<div class="row">
+      <div class="rank${rk > 99 ? " lo" : ""}">${rk}</div>
+      <div class="main1"><a class="t" href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener">${esc(p.t)}</a>
+        <div class="meta">${authors} · ${esc(p.d)} · arXiv ${esc(p.i)}${venue}${code}</div>
+        <div class="tags">${th}${tg}</div></div>
+      <div class="who"><b>${esc(p.la)}</b>${org}${cty}</div>
+      <div class="cit"><div class="num">${fmtRate(p.r)}</div><div class="src">citations/day</div><div class="src" title="${esc(srcT)}">${src}</div><div class="cbar"><i style="width:${(100 * p.r / max).toFixed(1)}%"></i></div></div>
+    </div>`;
+  }).join("") : `<div class="empty">No papers match these filters.</div>`;
+  $("pinfo").textContent = list.length ? `${fmt(start + 1)}–${fmt(start + slice.length)} of ${fmt(list.length)}` : "";
+  $("prev").disabled = st.page === 0;
+  $("next").disabled = st.page >= pages - 1;
+}
+
+function board(el, list, key, label, mode, onPick) {
+  const m = new Map();
+  // mode "n" = paper count, "c" = summed citation rate (citations per day across the org's papers)
+  for (const p of list) { const k = p[key]; if (!k) continue; const e = m.get(k) || {n: 0, c: 0, t: 0}; e.n++; e.c += p.r; e.t += p.c; m.set(k, e); }
+  const arr = [...m.entries()].sort((a, b) => (mode === "n" ? b[1].n - a[1].n || b[1].c - a[1].c : b[1].c - a[1].c || b[1].n - a[1].n)).slice(0, 15);
+  const max = Math.max(1e-9, ...arr.map(x => x[1][mode]));
+  el.innerHTML = arr.length ? arr.map(([k, e], i) => `<li><a role="button" tabindex="0" data-k="${esc(k)}">
+    <span class="r">${i + 1}</span><span class="nm" title="${esc(label(k))}">${esc(label(k))}</span>
+    <span class="v">${mode === "n" ? fmt(e.n) : fmtRate(e.c)}</span>
+    <span class="b"><i style="width:${(100 * e[mode] / max).toFixed(1)}%"></i></span>
+    <span class="x">${mode === "n" ? fmtRate(e.c) + " citations/day · " + fmt(e.t) + " citations" : fmt(e.n) + " papers · " + fmt(e.t) + " citations"}</span></a></li>`).join("") : `<li class="empty">None</li>`;
+  el.querySelectorAll("a").forEach(a => {
+    const go = () => onPick(a.dataset.k);
+    a.addEventListener("click", go);
+    a.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+}
+
+function fillSelect(el, opts, cur, all) {
+  el.innerHTML = `<option value="">${esc(all)}</option>` + opts.map(([v, l]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(l)}</option>`).join("");
+}
+
+function render() {
+  const t = THEMES.find(x => x.k === st.theme);
+  const TT = {all: "across all themes", R: "in robot learning", F: "in robotics foundation models", A: "in agentic robotics", D: "in datasets and benchmarks"};
+  $("t10h").textContent = `Top 10 ${TT[t.k]}`;
+  $("fullh").textContent = st.theme === "all" ? "Full leaderboard" : `Full leaderboard: ${t.name.toLowerCase()}`;
+  const top = P.filter(p => st.theme === "all" || p.th.includes(st.theme)).sort((a, b) => b.r - a.r || b.c - a.c).slice(0, 10);
+  $("top10").innerHTML = top.map((p, i) => {
+    const who = [p.la, p.o, cname(p.cc)].filter(Boolean).map(esc).join(" · ");
+    return `<li><span class="n">${i + 1}</span>
+      <div><a class="tt" href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener">${esc(p.t)}</a>
+      <div class="by">${who}</div></div>
+      <div class="rt"><b>${fmtRate(p.r)}</b><span>citations/day</span><br><span>${fmt(p.c)} in ${fmt(p.days)} days</span></div></li>`;
+  }).join("");
+  renderTabs();
+  const list = sortList(base());
+  renderFigs(list);
+  renderRows(list);
+  // selects reflect the theme's population
+  const inTheme = P.filter(p => st.theme === "all" || p.th.includes(st.theme));
+  const cc = new Map(); inTheme.forEach(p => { if (p.cc) cc.set(p.cc, (cc.get(p.cc) || 0) + 1); });
+  fillSelect($("country"), [...cc.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, `${cname(k)} (${fmt(n)})`]), st.country, "All countries");
+  const tg = new Map(); inTheme.forEach(p => p.g.forEach(g => tg.set(g, (tg.get(g) || 0) + 1)));
+  fillSelect($("topic"), [...tg.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, `${k} (${fmt(n)})`]), st.topic, "All topics");
+  const mo = [...new Set(P.map(p => p.d.slice(0, 7)))].sort();
+  fillSelect($("month"), mo.map(m => [m, `${MONTHS[+m.slice(5) - 1]} ${m.slice(0, 4)}`]), st.month, "All months");
+  $("sort").value = st.sort;
+  board($("orgs"), base("org"), "o", k => k, st.om, k => { st.org = k; st.page = 0; render(); });
+  board($("ctys"), base("country"), "cc", cname, st.cm, k => { st.country = k; st.page = 0; render(); });
+  document.querySelectorAll(".seg").forEach((g, gi) => g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === (gi === 0 ? st.om : st.cm)))));
+  const chips = [];
+  if (st.org) chips.push(["org", `Organization: ${st.org}`]);
+  if (st.country) chips.push(["country", `Country: ${cname(st.country)}`]);
+  if (st.topic) chips.push(["topic", `Topic: ${st.topic}`]);
+  if (st.month) chips.push(["month", `Month: ${st.month}`]);
+  if (st.q) chips.push(["q", `Search: ${st.q}`]);
+  $("chips").innerHTML = chips.map(([k, l]) => `<button type="button" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)} ×</button>`).join("") +
+    (chips.length > 1 ? `<button type="button" data-k="*">Clear all</button>` : "");
+  $("chips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.k;
+    if (k === "*") { st.org = st.country = st.topic = st.month = st.q = ""; } else st[k] = "";
+    if (k === "q" || k === "*") $("q").value = "";
+    st.page = 0; render();
+  }));
+}
+
+async function load() {
+  const res = await fetch("papers.json");
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const reader = res.body && res.body.getReader ? res.body.getReader() : null;
+  let text = "";
+  if (reader) {
+    const dec = new TextDecoder(); let got = 0;
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      got += value.length; text += dec.decode(value, {stream: true});
+      $("load").textContent = `Loading papers… ${(got / 1048576).toFixed(1)} MB received`;
+    }
+    text += dec.decode();
+  } else text = await res.text();
+  const data = JSON.parse(text);
+  META = data.meta; P = data.papers;
+  // citation rate = total citations / days since first arXiv version, measured to the retrieval date
+  const asof = Date.parse(META.asof + "T00:00:00Z");
+  for (const p of P) {
+    p.days = Math.max(1, Math.round((asof - Date.parse(p.d + "T00:00:00Z")) / 86400000));
+    p.r = p.c / p.days;
+    p._s = (p.t + " " + p.a + " " + p.la + " " + (p.o || "")).toLowerCase();
+  }
+  $("note").textContent = META.note;
+  $("sub").textContent = META.sub;
+  $("load").hidden = true; $("app").hidden = false;
+  st.theme = themeFromHash();
+  render();
+}
+
+let qt = null;
+$("q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value; st.page = 0; render(); }, 180); });
+$("sort").addEventListener("change", e => { st.sort = e.target.value; st.page = 0; save(); render(); });
+$("topic").addEventListener("change", e => { st.topic = e.target.value; st.page = 0; render(); });
+$("country").addEventListener("change", e => { st.country = e.target.value; st.page = 0; render(); });
+$("month").addEventListener("change", e => { st.month = e.target.value; st.page = 0; render(); });
+$("prev").addEventListener("click", () => { st.page--; render(); $("standings").parentElement.scrollIntoView({block: "start"}); });
+$("next").addEventListener("click", () => { st.page++; render(); $("standings").parentElement.scrollIntoView({block: "start"}); });
+document.querySelectorAll(".seg").forEach((g, gi) => g.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (gi === 0) st.om = b.dataset.m; else st.cm = b.dataset.m;
+  save(); render();
+}));
+window.addEventListener("hashchange", () => { st.theme = themeFromHash(); st.page = 0; if (P.length) render(); });
+load().catch(err => { $("load").textContent = "Could not load the paper data (" + err.message + "). Reload the page to try again."; });
+}
+</script>
+</body>
+</html>
