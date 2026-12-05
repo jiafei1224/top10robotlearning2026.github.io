@@ -2,7 +2,7 @@
 
 A leaderboard of 2026 arXiv papers on **robot learning**, **robotics foundation models**, **agentic robotics**, and **datasets & benchmarks**. Papers are ranked by **citation rate**: total citations divided by the number of days since the paper first appeared on arXiv.
 
-Each theme tab opens with its top 10. Below that is the full searchable leaderboard, which you can filter by topic, country and month. Two side tables rank organizations and countries.
+Each theme tab opens with its top 10. Below that, a statistics section charts papers per month, theme overlap, the top countries, organizations and topics, and the citation distribution, followed by the full searchable leaderboard. One filter bar (search, topic, country, month) scopes every chart and the leaderboard, and clicking a bar filters by it. Every chart also has a table view. The site has dark and light modes.
 
 ## Data
 
