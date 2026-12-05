@@ -328,6 +328,25 @@ button.blr,a.blr{cursor:pointer}
 .star{width:12px;height:12px;flex:none;fill:var(--yellow)}
 .rest .o .repo{color:var(--ink2)}
 .cit .num.nr{color:var(--ink3)}
+/* voting: the Vote button opens a prefilled GitHub issue; its number is the paper's votes so far */
+.vote{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc) 55%,var(--ring));background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--ink);font-size:12px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s}
+a.vote:hover{background:color-mix(in srgb,var(--acc) 28%,transparent);border-color:var(--acc);text-decoration:none}
+.vote:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vote .vico{width:13px;height:13px;flex:none}
+.vote .vn{margin-left:2px;padding-left:7px;border-left:1px solid color-mix(in srgb,var(--acc) 45%,var(--ring));font-variant-numeric:tabular-nums}
+.cit .vote{margin-top:10px}
+.pod-v{display:flex}
+.rest .rt>span{display:block}
+.rest .rt .vote{margin-top:6px;font-size:12px;line-height:1}
+.rest .rt .vote span{font-size:12px;color:var(--ink)}
+.linkish{padding:0;border:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.vcta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:22px 0 0}
+.vcta[hidden]{display:none}
+.cta{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--spec);color:#0b0d12;font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 12px 30px -14px var(--glow1);transition:transform .2s ease,box-shadow .2s ease}
+.cta:hover{transform:translateY(-1px);box-shadow:0 16px 36px -14px var(--glow1)}
+.cta:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.cta svg{width:17px;height:17px;flex:none}
+.vcount{font-size:13.5px;color:var(--ink2)}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .tag{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;border:1px solid var(--ring);background:var(--surf2);font-size:11.5px;line-height:1.2;color:var(--ink2);white-space:nowrap;text-decoration:none}
 .tag i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
@@ -403,6 +422,7 @@ footer a:hover{text-decoration:underline}
         <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span id="eyebrow">arXiv robotics papers, 2026</span></p>
         <h1>Top 10 in <span class="g">Robot Learning</span> 2026</h1>
         <p class="lede" id="lede">Every 2026 arXiv robot-learning paper, ranked by citations, with a top 10 for each of 20 robotics topics.</p>
+        <div class="vcta" id="vcta" hidden><button type="button" class="cta" id="votecta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h16v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M8 13V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v8"/><path d="M10 9l1.5 1.5L14.5 7.5"/></svg>Vote for the top paper of 2026</button><span class="vcount" id="vcount"></span></div>
         <div class="loading" id="load" role="status"><span class="spin" aria-hidden="true"></span><span id="loadt">Loading papers…</span></div>
       </div>
       <div class="kpis">
@@ -435,7 +455,7 @@ footer a:hover{text-decoration:underline}
       <div class="wrap">
         <div class="sh split">
           <div><p class="kicker">Leaders</p><h2 id="t10h">Top 10 across all topics</h2><p class="sub" id="t10s">Ranked by total citations so far.</p></div>
-          <div class="rkby"><span id="rkbyl">Rank by</span><div class="seg lg" data-seg="tm" role="group" aria-labelledby="rkbyl"><button type="button" data-m="c">Citations</button><button type="button" data-m="r">Citations/day</button><button type="button" data-m="s">GitHub stars</button></div></div>
+          <div class="rkby"><span id="rkbyl">Rank by</span><div class="seg lg" data-seg="tm" role="group" aria-labelledby="rkbyl"><button type="button" data-m="c">Citations</button><button type="button" data-m="r">Citations/day</button><button type="button" data-m="s">GitHub stars</button><button type="button" data-m="v">Votes</button></div></div>
         </div>
         <div class="podium" id="podium"></div>
         <ol class="rest" id="rest" start="4"></ol>
@@ -489,6 +509,7 @@ footer a:hover{text-decoration:underline}
               <option value="cites">Most citations</option>
               <option value="rate">Most citations per day</option>
               <option value="stars">Most GitHub stars</option>
+              <option value="votes">Most votes</option>
               <option value="new">Newest first</option>
               <option value="old">Oldest first</option>
             </select>
@@ -568,7 +589,7 @@ const MONTHS_L = ["January", "February", "March", "April", "May", "June", "July"
 // the word in the plural unless the count is 1; pl() puts the formatted count in front
 const ws = (n, w) => w + (n === 1 ? "" : "s");
 const pl = (n, w) => `${fmt(n)} ${ws(n, w)}`;
-const SORTS = {cites: "sorted by total citations", rate: "sorted by citations per day", stars: "sorted by GitHub stars", new: "newest first", old: "oldest first"};
+const SORTS = {cites: "sorted by total citations", rate: "sorted by citations per day", stars: "sorted by GitHub stars", votes: "sorted by votes", new: "newest first", old: "oldest first"};
 const BUCKETS = [[0, 0, "0"], [1, 1, "1"], [2, 4, "2–4"], [5, 9, "5–9"], [10, 19, "10–19"], [20, 49, "20–49"], [50, 99, "50–99"], [100, Infinity, "100+"]];
 const MEDAL = ["Gold", "Silver", "Bronze"];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -593,7 +614,7 @@ function viewFromHash() {
   const v = VIEWS.find(x => x.slug === h);
   return v ? v.key : null;
 }
-// view: "all" or a topic label. tm: what the top 10 is ranked by (c = total citations, r = citations per day, s = GitHub stars); it always opens on citations
+// view: "all" or a topic label. tm: what the top 10 is ranked by (c = total citations, r = citations per day, s = GitHub stars, v = votes); it always opens on citations
 // om / cm: what the organization and country charts rank by (n = papers, c = citations per day, s = GitHub stars)
 const st = {view: viewFromHash() || "all", q: "", sort: "cites", tm: "c", country: "", month: "", org: "", page: 0, om: "n", cm: "n", tv: new Set()};
 // "lb-prefs" replaces the older "lb-state", which saved the old default sort (citation rate) for anyone who clicked a toggle
@@ -738,6 +759,42 @@ function codeLinks(p) {
   return s;
 }
 
+/* ---------- votes ---------- */
+// A vote is a GitHub issue on the site's repository, opened from a prefilled form; a GitHub Action
+// (.github/workflows/tally-votes.yml) counts each account's latest vote into votes.json.
+const REPO = "jiafei1224/top10robotlearning2026.github.io";
+const VICON = '<svg class="vico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h16v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M8 13V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v8"/><path d="M10 9l1.5 1.5L14.5 7.5"/></svg>';
+let VOTES = {total: 0, loaded: false};
+const voteUrl = p => `https://github.com/${REPO}/issues/new?template=vote.yml&title=${encodeURIComponent(("Vote: " + p.i + " · " + p.t).slice(0, 180))}&paper=${encodeURIComponent(p.i)}`;
+// count: show the paper's votes on the button (left off where the votes are already the big number)
+function voteBtn(p, count = true) {
+  const n = p.vt ? `${pl(p.vt, "vote")} so far. ` : "";
+  return `<a class="vote" href="${esc(voteUrl(p))}" target="_blank" rel="noopener" title="${n}Vote for this as your top paper of 2026: opens a prefilled GitHub issue, which you submit to vote. One vote per GitHub account; voting again moves your vote.">${VICON}<span>Vote</span>${count && p.vt ? `<span class="vn">${fmt(p.vt)}</span>` : ""}</a>`;
+}
+// fetched alongside papers.json; a failed fetch leaves every paper at no votes
+const fetchVotes = () => fetch("votes.json?t=" + Math.floor(Date.now() / 60000)).then(r => r.ok ? r.json() : null).catch(() => null);
+function applyVotes(v) {
+  const m = (v && v.votes) || {};
+  let total = 0;
+  for (const p of P) { p.vt = +m[p.i] || 0; total += p.vt; }
+  VOTES = {total, loaded: !!v};
+  syncCta();
+}
+function syncCta() {
+  $("vcta").hidden = false;
+  $("vcount").textContent = VOTES.total ? `${pl(VOTES.total, "vote")} so far · one per GitHub account` : "One vote per GitHub account";
+}
+$("votecta").addEventListener("click", () => {
+  st.tm = "v"; render();
+  const sec = $("t10h").closest("section");
+  scrollTo({top: sec.getBoundingClientRect().top + scrollY - topbar.offsetHeight - 12, behavior: reduce ? "auto" : "smooth"});
+});
+// "leaderboard" links in the empty Votes ranking scroll to the full leaderboard
+document.addEventListener("click", e => {
+  const j = e.target.closest("[data-jump]");
+  if (j) { const t = $(j.dataset.jump); scrollTo({top: t.getBoundingClientRect().top + scrollY - topbar.offsetHeight - 12, behavior: reduce ? "auto" : "smooth"}); }
+});
+
 /* ---------- hero and top 10 ---------- */
 function renderHero(list) {
   const cites = list.reduce((s, p) => s + p.c, 0);
@@ -767,37 +824,44 @@ function renderHero(list) {
 }
 
 function renderTop(list) {
-  const byRate = st.tm === "r", byStars = st.tm === "s", v = VIEW[st.view];
+  const byRate = st.tm === "r", byStars = st.tm === "s", byVotes = st.tm === "v", v = VIEW[st.view];
   $("t10h").innerHTML = `<span class="g">Top 10</span> ${isAll() ? "across all topics" : "in " + esc(v.phrase)}`;
   const among = isAll() ? "" : `, among the ${fmt(list.length)} papers tagged ${v.label}`;
-  // by stars, only the papers that link a GitHub repository take part
-  const pool = byStars ? list.filter(p => p.h) : list;
-  $("t10s").textContent = byStars
+  // by stars, only the papers that link a GitHub repository take part; by votes, only the papers with a vote
+  const pool = byStars ? list.filter(p => p.h) : byVotes ? list.filter(p => p.vt) : list;
+  const nv = byVotes ? pool.reduce((s, p) => s + p.vt, 0) : 0;
+  $("t10s").textContent = byVotes
+    ? `Ranked by readers' votes for the top paper of 2026${among}: ${nv ? pl(nv, "vote") + " so far" + (isAll() ? "" : " for these papers") : "no votes yet"}. Anyone with a GitHub account can vote once, with the Vote button on any paper; voting again moves the vote.`
+    : byStars
     ? `Ranked by GitHub stars on the repository each paper links as its code, counted on ${fdate(META.asof)}${among}. ${pct(pool.length, list.length)} of ${isAll() ? "the papers" : "them"} link one.`
     : byRate
     ? `Ranked by citations per day since the paper first appeared on arXiv, which favors newer papers${among}.`
     : `Ranked by total citations so far${among}.`;
-  const val = p => byStars ? p.s : byRate ? p.r : p.c;
-  const top = pool.slice().sort((a, b) => byStars ? b.s - a.s || b.c - a.c : byRate ? b.r - a.r || b.c - a.c : b.c - a.c || b.r - a.r).slice(0, 10);
+  const val = p => byVotes ? p.vt : byStars ? p.s : byRate ? p.r : p.c;
+  const top = pool.slice().sort((a, b) => byVotes ? b.vt - a.vt || b.c - a.c : byStars ? b.s - a.s || b.c - a.c : byRate ? b.r - a.r || b.c - a.c : b.c - a.c || b.r - a.r).slice(0, 10);
   // competition ranking (1, 2, 2, 4): papers with the same figure share a rank
   const rk = [];
   top.forEach((p, i) => rk.push(i && val(p) === val(top[i - 1]) ? rk[i - 1] : i + 1));
   const max = top.length ? Math.max(1e-9, val(top[0])) : 1;
-  const big = p => byStars ? fmt(p.s) : byRate ? fmtRate(p.r) : fmt(p.c);
+  const big = p => byVotes ? fmt(p.vt) : byStars ? fmt(p.s) : byRate ? fmtRate(p.r) : fmt(p.c);
   const who = p => p.o ? `<b>${esc(p.o)}</b>${p.cc ? `<span> · ${esc(cname(p.cc))}</span>` : ""}` : `<span>Affiliation not found</span>`;
-  const detail = p => byStars ? `${pl(p.c, "citation")} · ${fmtRate(p.r)}/day` : byRate ? `${pl(p.c, "citation")} in ${pl(p.days, "day")}` : `${fmtRate(p.r)} citations/day over ${pl(p.days, "day")}`;
+  const detail = p => byStars || byVotes ? `${pl(p.c, "citation")} · ${fmtRate(p.r)}/day` : byRate ? `${pl(p.c, "citation")} in ${pl(p.days, "day")}` : `${fmtRate(p.r)} citations/day over ${pl(p.days, "day")}`;
+  const empty = byVotes && list.length
+    ? `No votes yet${isAll() ? "" : " for papers in this topic"}. Be the first: find your top paper of 2026 in the <button type="button" class="linkish" data-jump="lbh">full leaderboard</button> and click its <b>Vote</b> button.`
+    : byStars && list.length ? "None of these papers link a GitHub repository." : "No papers in this topic yet.";
   $("podium").innerHTML = top.length ? top.slice(0, 3).map((p, i) => `<article class="pod p${rk[i]}" style="--pc:var(--m${rk[i]})">
-      <div class="pod-h"><div><span class="pod-rk">${rk[i]}</span><span class="medal">${MEDAL[rk[i] - 1]}</span></div><div class="pod-r"><b>${big(p)}</b><span>${byStars ? ws(p.s, "GitHub star") : byRate ? "citations / day" : ws(p.c, "citation")}</span></div></div>
+      <div class="pod-h"><div><span class="pod-rk">${rk[i]}</span><span class="medal">${MEDAL[rk[i] - 1]}</span></div><div class="pod-r"><b>${big(p)}</b><span>${byVotes ? ws(p.vt, "vote") : byStars ? ws(p.s, "GitHub star") : byRate ? "citations / day" : ws(p.c, "citation")}</span></div></div>
       <a class="pod-t" href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener">${esc(p.t)}</a>
       <div class="pod-o">${who(p)}</div>
       ${p.g.length ? `<div class="tags">${topicTags(p, 4)}</div>` : ""}
       <div class="pod-m">${detail(p)} · ${esc(fdate(p.d))}${codeLinks(p)}</div>
+      <div class="pod-v">${voteBtn(p, !byVotes)}</div>
       <div class="meter" aria-hidden="true"><i style="--f:${(val(p) / max).toFixed(3)}"></i></div>
-    </article>`).join("") : `<p class="top-empty">${byStars && list.length ? "None of these papers link a GitHub repository." : "No papers in this topic yet."}</p>`;
+    </article>`).join("") : `<p class="top-empty">${empty}</p>`;
   // by stars, each entry names its repository, so the attribution can be checked
   $("rest").innerHTML = top.slice(3).map((p, i) => `<li><span class="rk">${rk[i + 3]}</span>
       <div><a href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener">${esc(p.t)}</a><div class="o">${p.o ? esc(p.o) : "Affiliation not found"}${p.cc ? " · " + esc(cname(p.cc)) : ""}${byStars ? ` · <a class="repo" href="https://github.com/${esc(p.h)}" target="_blank" rel="noopener">${esc(p.h)}</a>` : ""}</div></div>
-      <div class="rt"><b>${big(p)}</b><span>${byStars ? ws(p.s, "star") : byRate ? "citations/day" : ws(p.c, "citation")}</span></div></li>`).join("");
+      <div class="rt"><b>${big(p)}</b><span>${byVotes ? ws(p.vt, "vote") : byStars ? ws(p.s, "star") : byRate ? "citations/day" : ws(p.c, "citation")}</span>${voteBtn(p, !byVotes)}</div></li>`).join("");
 }
 
 /* ---------- filter bar ---------- */
@@ -1056,18 +1120,20 @@ function sortList(list) {
   else if (st.sort === "cites") l.sort((a, b) => b.c - a.c || b.r - a.r);
   // papers without a GitHub repository go last
   else if (st.sort === "stars") l.sort((a, b) => (b.h ? b.s : -1) - (a.h ? a.s : -1) || b.c - a.c || b.r - a.r);
+  else if (st.sort === "votes") l.sort((a, b) => b.vt - a.vt || b.c - a.c || b.r - a.r);
   else if (st.sort === "new") l.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.c - a.c));
   else l.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : b.c - a.c));
   return l;
 }
-// the sort key for ranks; null means unranked (no GitHub repository, when sorting by stars)
-const KEY = {rate: p => p.r, cites: p => p.c, stars: p => p.h ? p.s : null};
+// the sort key for ranks; null means unranked (no GitHub repository when sorting by stars, no votes when sorting by votes)
+const KEY = {rate: p => p.r, cites: p => p.c, stars: p => p.h ? p.s : null, votes: p => p.vt || null};
 function renderRows(list) {
   const pages = Math.max(1, Math.ceil(list.length / PER));
   st.page = Math.min(st.page, pages - 1);
   const start = st.page * PER, slice = list.slice(start, start + PER);
-  // the big figure and the bar follow the sort: stars or citations per day when sorting by them, total citations otherwise
-  const byRate = st.sort === "rate", byStars = st.sort === "stars", mval = p => byStars ? (p.h ? p.s : 0) : byRate ? p.r : p.c;
+  // the big figure and the bar follow the sort: votes, stars or citations per day when sorting by them, total citations otherwise
+  const byRate = st.sort === "rate", byStars = st.sort === "stars", byVotes = st.sort === "votes";
+  const mval = p => byVotes ? p.vt : byStars ? (p.h ? p.s : 0) : byRate ? p.r : p.c;
   const max = Math.max(1e-9, ...list.map(mval));
   // competition ranking (1, 2, 2, 4) on the sort key
   let ranks = [];
@@ -1091,11 +1157,13 @@ function renderRows(list) {
         <div class="meta">${authors} · ${esc(fdate(p.d))} · arXiv ${esc(p.i)}${venue}${code}</div>
         ${p.g.length ? `<div class="tags">${topicTags(p, 5)}</div>` : ""}</div>
       <div class="who">${org}${cty}</div>
-      <div class="cit">${byStars
+      <div class="cit">${byVotes
+        ? (p.vt ? `<div class="num">${fmt(p.vt)}</div><div class="src">${ws(p.vt, "vote")}</div>` : `<div class="num nr">–</div><div class="src">no votes yet</div>`) + `<div class="src" title="${esc(srcT)}">${pl(p.c, "citation")}</div>`
+        : byStars
         ? (p.h ? `<div class="num">${fmt(p.s)}</div><div class="src">${ws(p.s, "GitHub star")}</div>` : `<div class="num nr">–</div><div class="src">no GitHub repo</div>`) + `<div class="src" title="${esc(srcT)}">${pl(p.c, "citation")}</div>`
         : byRate
         ? `<div class="num">${fmtRate(p.r)}</div><div class="src">citations/day</div><div class="src" title="${esc(srcT)}">${fmt(p.c)} in ${pl(p.days, "day")}</div>`
-        : `<div class="num" title="${esc(srcT)}">${fmt(p.c)}</div><div class="src">${ws(p.c, "citation")}</div><div class="src">${fmtRate(p.r)}/day · ${pl(p.days, "day")}</div>`}<div class="cbar"><i style="width:${(100 * mval(p) / max).toFixed(1)}%"></i></div></div>
+        : `<div class="num" title="${esc(srcT)}">${fmt(p.c)}</div><div class="src">${ws(p.c, "citation")}</div><div class="src">${fmtRate(p.r)}/day · ${pl(p.days, "day")}</div>`}<div class="cbar"><i style="width:${(100 * mval(p) / max).toFixed(1)}%"></i></div>${voteBtn(p, !byVotes)}</div>
     </div>`;
   }).join("") : `<div class="empty">No papers match these filters.</div>`;
   $("pinfo").textContent = list.length ? `${fmt(start + 1)}–${fmt(start + slice.length)} of ${fmt(list.length)}` : "";
@@ -1130,6 +1198,7 @@ function reveal() {
 }
 
 async function load() {
+  const votes = fetchVotes();
   const res = await fetch("papers.json");
   if (!res.ok) throw new Error("HTTP " + res.status);
   const reader = res.body && res.body.getReader ? res.body.getReader() : null;
@@ -1153,6 +1222,7 @@ async function load() {
     p.r = p.c / p.days;
     p._s = (p.t + " " + p.a + " " + (p.o || "")).toLowerCase();
     p.g = p.g || [];
+    p.vt = 0;
     for (const g of p.g) if (g !== "all" && VIEW[g]) VIEW[g].n++;
   }
   ALL.n = P.length;
@@ -1169,8 +1239,12 @@ async function load() {
   $("load").hidden = true; $("app").hidden = false;
   st.view = viewFromHash() || "all";
   buildTabs();
+  // the vote tally is small and usually already here; if it is slow, the page shows without it and adds it on arrival
+  const v = await Promise.race([votes, new Promise(r => setTimeout(r, 4000))]);
+  applyVotes(v);
   render();
   reveal();
+  if (v === undefined) votes.then(x => { if (x) { applyVotes(x); render(); } });
 }
 
 let qt = null;

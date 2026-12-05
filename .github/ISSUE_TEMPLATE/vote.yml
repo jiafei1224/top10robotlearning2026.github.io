@@ -1,0 +1,19 @@
+name: Vote for the top paper of 2026
+description: Vote for your top robot-learning paper of 2026. One vote per GitHub account; voting again moves your vote.
+title: "Vote: "
+labels: ["vote"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Submit this issue to cast your vote.** A bot records it within a minute, replies here and closes the issue.
+        Each GitHub account has one vote: if you vote again, only your latest vote counts.
+        The tally is shown on the [leaderboard](https://jiafei1224.github.io/top10robotlearning2026.github.io/) (rank the Top 10 by **Votes**).
+  - type: input
+    id: paper
+    attributes:
+      label: arXiv ID
+      description: The paper you are voting for. The Vote button on the leaderboard fills this in.
+      placeholder: "2601.21998"
+    validations:
+      required: true

@@ -1,0 +1,37 @@
+name: Tally votes
+
+# A vote is an issue opened with the "Vote for the top paper of 2026" form. Each run recounts every vote issue,
+# updates votes.json, replies to and closes the new ones. The schedule catches anything a failed run missed.
+on:
+  issues:
+    types: [opened, edited, reopened, deleted, labeled, unlabeled]
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+# one run at a time; a run started while another waits replaces the waiting one, and still counts every vote
+concurrency:
+  group: tally-votes
+  cancel-in-progress: false
+
+jobs:
+  tally:
+    # vote issues being opened, edited, reopened or deleted; the "invalid" label added or removed; the "vote" label removed
+    if: >-
+      github.event_name != 'issues' ||
+      (github.event.action == 'unlabeled' && github.event.label.name == 'vote') ||
+      (contains(github.event.issue.labels.*.name, 'vote') &&
+       (contains(fromJSON('["opened", "edited", "reopened", "deleted"]'), github.event.action) || github.event.label.name == 'invalid'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Count the votes
+        run: python3 .github/scripts/tally_votes.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
