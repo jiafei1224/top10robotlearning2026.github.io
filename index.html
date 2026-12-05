@@ -324,6 +324,10 @@ button.blr,a.blr{cursor:pointer}
 .t:hover{text-decoration:underline}
 .meta{margin-top:4px;font-size:12.5px;color:var(--ink3)}
 .meta a{color:var(--ink2)}
+.stars{display:inline-flex;align-items:center;gap:3px;margin-left:7px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.star{width:12px;height:12px;flex:none;fill:var(--yellow)}
+.rest .o .repo{color:var(--ink2)}
+.cit .num.nr{color:var(--ink3)}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .tag{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;border:1px solid var(--ring);background:var(--surf2);font-size:11.5px;line-height:1.2;color:var(--ink2);white-space:nowrap;text-decoration:none}
 .tag i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
@@ -431,7 +435,7 @@ footer a:hover{text-decoration:underline}
       <div class="wrap">
         <div class="sh split">
           <div><p class="kicker">Leaders</p><h2 id="t10h">Top 10 across all topics</h2><p class="sub" id="t10s">Ranked by total citations so far.</p></div>
-          <div class="rkby"><span id="rkbyl">Rank by</span><div class="seg lg" data-seg="tm" role="group" aria-labelledby="rkbyl"><button type="button" data-m="c">Citations</button><button type="button" data-m="r">Citations/day</button></div></div>
+          <div class="rkby"><span id="rkbyl">Rank by</span><div class="seg lg" data-seg="tm" role="group" aria-labelledby="rkbyl"><button type="button" data-m="c">Citations</button><button type="button" data-m="r">Citations/day</button><button type="button" data-m="s">GitHub stars</button></div></div>
         </div>
         <div class="podium" id="podium"></div>
         <ol class="rest" id="rest" start="4"></ol>
@@ -459,11 +463,11 @@ footer a:hover{text-decoration:underline}
             <div class="facts" id="facts"></div>
           </figure>
           <figure class="card">
-            <figcaption class="ch"><div><h3>Top countries</h3><p>Last author's organization</p></div><div class="ca"><div class="seg" data-seg="cm" role="group" aria-label="Rank countries by"><button type="button" data-m="n">Papers</button><button type="button" data-m="c">Cites/day</button></div><button class="tbtn" type="button" data-tv="countries" aria-pressed="false">Table</button></div></figcaption>
+            <figcaption class="ch"><div><h3>Top countries</h3><p>Last author's organization</p></div><div class="ca"><div class="seg" data-seg="cm" role="group" aria-label="Rank countries by"><button type="button" data-m="n">Papers</button><button type="button" data-m="c">Cites/day</button><button type="button" data-m="s">Stars</button></div><button class="tbtn" type="button" data-tv="countries" aria-pressed="false">Table</button></div></figcaption>
             <div id="c-countries"></div>
           </figure>
           <figure class="card">
-            <figcaption class="ch"><div><h3>Top organizations</h3><p>Last author's organization</p></div><div class="ca"><div class="seg" data-seg="om" role="group" aria-label="Rank organizations by"><button type="button" data-m="n">Papers</button><button type="button" data-m="c">Cites/day</button></div><button class="tbtn" type="button" data-tv="orgs" aria-pressed="false">Table</button></div></figcaption>
+            <figcaption class="ch"><div><h3>Top organizations</h3><p>Last author's organization</p></div><div class="ca"><div class="seg" data-seg="om" role="group" aria-label="Rank organizations by"><button type="button" data-m="n">Papers</button><button type="button" data-m="c">Cites/day</button><button type="button" data-m="s">Stars</button></div><button class="tbtn" type="button" data-tv="orgs" aria-pressed="false">Table</button></div></figcaption>
             <div id="c-orgs"></div>
           </figure>
           <figure class="card tp">
@@ -484,6 +488,7 @@ footer a:hover{text-decoration:underline}
             <select id="sort">
               <option value="cites">Most citations</option>
               <option value="rate">Most citations per day</option>
+              <option value="stars">Most GitHub stars</option>
               <option value="new">Newest first</option>
               <option value="old">Oldest first</option>
             </select>
@@ -557,10 +562,13 @@ const ALL = {key: "all", label: "All topics", slug: "all", phrase: "", color: "v
 const VIEWS = [ALL, ...TOPICS];
 const VIEW = Object.fromEntries(VIEWS.map(v => [v.key, v]));
 const PER = 50;
-const SRCNAME = {v: "Read from the paper's author block on arXiv", p: "From the paper's OpenAlex record", a: "From the author's OpenAlex profile, not the paper", r: "From raw affiliation text in OpenAlex"};
+const SRCNAME = {v: "Read from the paper's author block on arXiv", t: "Named on the paper's first page, which lists no author affiliations", p: "From the paper's OpenAlex record", a: "From the author's OpenAlex profile, not the paper", r: "From raw affiliation text in OpenAlex"};
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_L = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const SORTS = {cites: "sorted by total citations", rate: "sorted by citations per day", new: "newest first", old: "oldest first"};
+// the word in the plural unless the count is 1; pl() puts the formatted count in front
+const ws = (n, w) => w + (n === 1 ? "" : "s");
+const pl = (n, w) => `${fmt(n)} ${ws(n, w)}`;
+const SORTS = {cites: "sorted by total citations", rate: "sorted by citations per day", stars: "sorted by GitHub stars", new: "newest first", old: "oldest first"};
 const BUCKETS = [[0, 0, "0"], [1, 1, "1"], [2, 4, "2–4"], [5, 9, "5–9"], [10, 19, "10–19"], [20, 49, "20–49"], [50, 99, "50–99"], [100, Infinity, "100+"]];
 const MEDAL = ["Gold", "Silver", "Bronze"];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -585,10 +593,11 @@ function viewFromHash() {
   const v = VIEWS.find(x => x.slug === h);
   return v ? v.key : null;
 }
-// view: "all" or a topic label. tm: what the top 10 is ranked by (c = total citations, r = citations per day); it always opens on citations
+// view: "all" or a topic label. tm: what the top 10 is ranked by (c = total citations, r = citations per day, s = GitHub stars); it always opens on citations
+// om / cm: what the organization and country charts rank by (n = papers, c = citations per day, s = GitHub stars)
 const st = {view: viewFromHash() || "all", q: "", sort: "cites", tm: "c", country: "", month: "", org: "", page: 0, om: "n", cm: "n", tv: new Set()};
 // "lb-prefs" replaces the older "lb-state", which saved the old default sort (citation rate) for anyone who clicked a toggle
-try { const s = JSON.parse(localStorage.getItem("lb-prefs") || "{}"); if (SORTS[s.sort]) st.sort = s.sort; if (s.om === "c") st.om = "c"; if (s.cm === "c") st.cm = "c"; localStorage.removeItem("lb-state"); } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem("lb-prefs") || "{}"); if (SORTS[s.sort]) st.sort = s.sort; if (s.om === "c" || s.om === "s") st.om = s.om; if (s.cm === "c" || s.cm === "s") st.cm = s.cm; localStorage.removeItem("lb-state"); } catch (e) {}
 const save = () => { try { localStorage.setItem("lb-prefs", JSON.stringify({sort: st.sort, om: st.om, cm: st.cm})); } catch (e) {} };
 const isAll = () => st.view === "all";
 
@@ -716,6 +725,19 @@ document.querySelectorAll(".tsb").forEach(b => b.addEventListener("click", () =>
   t.scrollBy({left: (b.classList.contains("l") ? -1 : 1) * Math.round(t.clientWidth * 0.7), behavior: reduce ? "auto" : "smooth"});
 }));
 
+/* ---------- code links ---------- */
+const REPOSRC = {a: "linked in the paper's arXiv abstract or comments", f: "linked to the paper on Hugging Face Papers", p: "linked from the paper's project page"};
+const STAR = '<svg class="star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2l2.06 4.38 4.74.6-3.48 3.3.88 4.72L8 11.88 3.8 14.2l.88-4.72L1.2 6.18l4.74-.6z"/></svg>';
+const isRepo = u => /^https?:\/\/(www\.)?github\.com\/[^/]+\/[^/?#]+/i.test(u || "");
+// the GitHub repository with its stars, and the paper's own link when that is something else (a project page, a dataset)
+function codeLinks(p) {
+  let s = "";
+  if (p.h) s += ` · <a href="https://github.com/${esc(p.h)}" target="_blank" rel="noopener" title="${esc(p.h)}, ${esc(REPOSRC[p.hs] || "")}">code</a><span class="stars" title="${pl(p.s, "GitHub star")} on ${esc(fdate(META.asof))}">${STAR}${compact(p.s)}</span>`;
+  if (p.k && !isRepo(p.k)) s += ` · <a href="${esc(p.k)}" target="_blank" rel="noopener">${/huggingface\.co/i.test(p.k) ? "Hugging Face" : /gitlab\.com|bitbucket\.org|codeberg\.org/i.test(p.k) ? "code" : "project page"}</a>`;
+  else if (p.k && !p.h) s += ` · <a href="${esc(p.k)}" target="_blank" rel="noopener">code</a>`;
+  return s;
+}
+
 /* ---------- hero and top 10 ---------- */
 function renderHero(list) {
   const cites = list.reduce((s, p) => s + p.c, 0);
@@ -745,32 +767,37 @@ function renderHero(list) {
 }
 
 function renderTop(list) {
-  const byRate = st.tm === "r", v = VIEW[st.view];
+  const byRate = st.tm === "r", byStars = st.tm === "s", v = VIEW[st.view];
   $("t10h").innerHTML = `<span class="g">Top 10</span> ${isAll() ? "across all topics" : "in " + esc(v.phrase)}`;
   const among = isAll() ? "" : `, among the ${fmt(list.length)} papers tagged ${v.label}`;
-  $("t10s").textContent = byRate
+  // by stars, only the papers that link a GitHub repository take part
+  const pool = byStars ? list.filter(p => p.h) : list;
+  $("t10s").textContent = byStars
+    ? `Ranked by GitHub stars on the repository each paper links as its code, counted on ${fdate(META.asof)}${among}. ${pct(pool.length, list.length)} of ${isAll() ? "the papers" : "them"} link one.`
+    : byRate
     ? `Ranked by citations per day since the paper first appeared on arXiv, which favors newer papers${among}.`
     : `Ranked by total citations so far${among}.`;
-  const val = p => byRate ? p.r : p.c;
-  const top = list.slice().sort((a, b) => byRate ? b.r - a.r || b.c - a.c : b.c - a.c || b.r - a.r).slice(0, 10);
+  const val = p => byStars ? p.s : byRate ? p.r : p.c;
+  const top = pool.slice().sort((a, b) => byStars ? b.s - a.s || b.c - a.c : byRate ? b.r - a.r || b.c - a.c : b.c - a.c || b.r - a.r).slice(0, 10);
   // competition ranking (1, 2, 2, 4): papers with the same figure share a rank
   const rk = [];
   top.forEach((p, i) => rk.push(i && val(p) === val(top[i - 1]) ? rk[i - 1] : i + 1));
   const max = top.length ? Math.max(1e-9, val(top[0])) : 1;
-  const big = p => byRate ? fmtRate(p.r) : fmt(p.c);
+  const big = p => byStars ? fmt(p.s) : byRate ? fmtRate(p.r) : fmt(p.c);
   const who = p => p.o ? `<b>${esc(p.o)}</b>${p.cc ? `<span> · ${esc(cname(p.cc))}</span>` : ""}` : `<span>Affiliation not found</span>`;
-  const detail = p => byRate ? `${fmt(p.c)} citations in ${fmt(p.days)} days` : `${fmtRate(p.r)} citations/day over ${fmt(p.days)} days`;
+  const detail = p => byStars ? `${pl(p.c, "citation")} · ${fmtRate(p.r)}/day` : byRate ? `${pl(p.c, "citation")} in ${pl(p.days, "day")}` : `${fmtRate(p.r)} citations/day over ${pl(p.days, "day")}`;
   $("podium").innerHTML = top.length ? top.slice(0, 3).map((p, i) => `<article class="pod p${rk[i]}" style="--pc:var(--m${rk[i]})">
-      <div class="pod-h"><div><span class="pod-rk">${rk[i]}</span><span class="medal">${MEDAL[rk[i] - 1]}</span></div><div class="pod-r"><b>${big(p)}</b><span>${byRate ? "citations / day" : "citations"}</span></div></div>
+      <div class="pod-h"><div><span class="pod-rk">${rk[i]}</span><span class="medal">${MEDAL[rk[i] - 1]}</span></div><div class="pod-r"><b>${big(p)}</b><span>${byStars ? ws(p.s, "GitHub star") : byRate ? "citations / day" : ws(p.c, "citation")}</span></div></div>
       <a class="pod-t" href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener">${esc(p.t)}</a>
       <div class="pod-o">${who(p)}</div>
       ${p.g.length ? `<div class="tags">${topicTags(p, 4)}</div>` : ""}
-      <div class="pod-m">${detail(p)} · ${esc(fdate(p.d))}${p.k ? ` · <a href="${esc(p.k)}" target="_blank" rel="noopener">code</a>` : ""}</div>
+      <div class="pod-m">${detail(p)} · ${esc(fdate(p.d))}${codeLinks(p)}</div>
       <div class="meter" aria-hidden="true"><i style="--f:${(val(p) / max).toFixed(3)}"></i></div>
-    </article>`).join("") : `<p class="top-empty">No papers in this topic yet.</p>`;
+    </article>`).join("") : `<p class="top-empty">${byStars && list.length ? "None of these papers link a GitHub repository." : "No papers in this topic yet."}</p>`;
+  // by stars, each entry names its repository, so the attribution can be checked
   $("rest").innerHTML = top.slice(3).map((p, i) => `<li><span class="rk">${rk[i + 3]}</span>
-      <div><a href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener">${esc(p.t)}</a><div class="o">${p.o ? esc(p.o) : "Affiliation not found"}${p.cc ? " · " + esc(cname(p.cc)) : ""}</div></div>
-      <div class="rt"><b>${big(p)}</b><span>${byRate ? "citations/day" : "citations"}</span></div></li>`).join("");
+      <div><a href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener">${esc(p.t)}</a><div class="o">${p.o ? esc(p.o) : "Affiliation not found"}${p.cc ? " · " + esc(cname(p.cc)) : ""}${byStars ? ` · <a class="repo" href="https://github.com/${esc(p.h)}" target="_blank" rel="noopener">${esc(p.h)}</a>` : ""}</div></div>
+      <div class="rt"><b>${big(p)}</b><span>${byStars ? ws(p.s, "star") : byRate ? "citations/day" : ws(p.c, "citation")}</span></div></li>`).join("");
 }
 
 /* ---------- filter bar ---------- */
@@ -918,7 +945,7 @@ function draw(id, cfg) {
 
 // top N by the chosen measure; a selected entry outside the top N is appended with its real rank
 function ranked(map, mode, n, sel) {
-  const arr = [...map].sort((a, b) => mode === "n" ? b[1].n - a[1].n || b[1].r - a[1].r : b[1].r - a[1].r || b[1].n - a[1].n);
+  const arr = [...map].sort((a, b) => mode === "n" ? b[1].n - a[1].n || b[1].r - a[1].r : mode === "s" ? b[1].s - a[1].s || b[1].n - a[1].n : b[1].r - a[1].r || b[1].n - a[1].n);
   const top = arr.slice(0, n).map((e, i) => [e, i + 1]);
   if (sel && !top.some(([e]) => e[0] === sel)) { const i = arr.findIndex(e => e[0] === sel); if (i >= 0) top.push([arr[i], i + 1]); }
   return {arr, top};
@@ -929,28 +956,31 @@ function group(list, key) {
   for (const p of list) {
     const k = p[key]; if (!k) continue;
     let e = m.get(k);
-    if (!e) { e = {n: 0, r: 0, c: 0}; m.set(k, e); }
+    if (!e) { e = {n: 0, r: 0, c: 0, s: 0, h: 0, rs: new Set()}; m.set(k, e); }
     e.n++; e.r += p.r; e.c += p.c;
+    // stars count once per repository: two papers sharing one repository do not double it
+    if (p.h) { e.h++; if (!e.rs.has(p.h)) { e.rs.add(p.h); e.s += p.s; } }
   }
   return m;
 }
 
 function entityChart(id, list, key, label, mode, sel, pick) {
   const {arr, top} = ranked(group(list, key), mode, 10, sel);
-  const val = e => mode === "n" ? e.n : e.r;
-  const fv = v => mode === "n" ? fmt(v) : fmtRate(v);
+  const val = e => mode === "n" ? e.n : mode === "s" ? e.s : e.r;
+  const fv = v => mode === "n" ? fmt(v) : mode === "s" ? compact(v) : fmtRate(v);
   const max = top.length ? Math.max(1e-9, val(top[0][0][1])) : 1;
   draw(id, {
     kind: "bar", selected: sel, onPick: pick,
     items: top.map(([[k, e], rank]) => ({
       key: k, rank, name: label(k), f: val(e) / max, valueText: fv(val(e)),
-      aria: `${rank}. ${label(k)}: ${fmt(e.n)} papers, ${fmt(e.c)} citations, ${fmtRate(e.r)} citations per day`,
-      tip: {value: mode === "n" ? `${fmt(e.n)} papers` : `${fmtRate(e.r)} citations/day`,
-            label: `${label(k)} · ${fmt(e.c)} citations` + (mode === "n" ? ` · ${fmtRate(e.r)}/day` : ` · ${fmt(e.n)} papers`),
+      aria: `${rank}. ${label(k)}: ${pl(e.n, "paper")}, ${pl(e.c, "citation")}, ${fmtRate(e.r)} citations per day, ${pl(e.s, "GitHub star")}`,
+      tip: {value: mode === "n" ? pl(e.n, "paper") : mode === "s" ? pl(e.s, "GitHub star") : `${fmtRate(e.r)} citations/day`,
+            label: mode === "s" ? `${label(k)} · ${fmt(e.h)} of ${pl(e.n, "paper")} ${e.h === 1 ? "links" : "link"} a repository`
+              : `${label(k)} · ${pl(e.c, "citation")}` + (mode === "n" ? ` · ${fmtRate(e.r)}/day` : ` · ${pl(e.n, "paper")}`),
             note: sel === k ? "Click to clear the filter" : "Click to filter"}
     })),
-    table: {cols: [{h: "#", num: 1}, {h: key === "cc" ? "Country" : "Organization", wide: 1}, {h: "Papers", num: 1}, {h: "Citations", num: 1}, {h: "Cites/day", num: 1}],
-            rows: arr.slice(0, 25).map(([k, e], i) => [i + 1, label(k), fmt(e.n), fmt(e.c), fmtRate(e.r)])}
+    table: {cols: [{h: "#", num: 1}, {h: key === "cc" ? "Country" : "Organization", wide: 1}, {h: "Papers", num: 1}, {h: "Citations", num: 1}, {h: "Cites/day", num: 1}, {h: "Stars", num: 1}],
+            rows: arr.slice(0, 25).map(([k, e], i) => [i + 1, label(k), fmt(e.n), fmt(e.c), fmtRate(e.r), fmt(e.s)])}
   });
 }
 
@@ -1013,7 +1043,7 @@ function renderCharts() {
     [n ? (total / n).toFixed(1) : "0", "Mean citations"],
     [pct(view.filter(p => p.c === 0).length, n), "Not cited yet"],
     [pct(view.filter(p => p.c >= 10).length, n), "Cited 10+ times"],
-    [pct(view.filter(p => p.k).length, n), "Link to their code"],
+    [pct(view.filter(p => p.h).length, n), "Link a GitHub repo"],
     [pct(view.filter(p => p.o).length, n), "Affiliation found"]
   ];
   $("facts").innerHTML = facts.map(([v, l]) => `<div class="fact"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
@@ -1024,29 +1054,32 @@ function sortList(list) {
   const l = list.slice();
   if (st.sort === "rate") l.sort((a, b) => b.r - a.r || b.c - a.c || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
   else if (st.sort === "cites") l.sort((a, b) => b.c - a.c || b.r - a.r);
+  // papers without a GitHub repository go last
+  else if (st.sort === "stars") l.sort((a, b) => (b.h ? b.s : -1) - (a.h ? a.s : -1) || b.c - a.c || b.r - a.r);
   else if (st.sort === "new") l.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.c - a.c));
   else l.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : b.c - a.c));
   return l;
 }
-const KEY = {rate: p => p.r, cites: p => p.c};
+// the sort key for ranks; null means unranked (no GitHub repository, when sorting by stars)
+const KEY = {rate: p => p.r, cites: p => p.c, stars: p => p.h ? p.s : null};
 function renderRows(list) {
   const pages = Math.max(1, Math.ceil(list.length / PER));
   st.page = Math.min(st.page, pages - 1);
   const start = st.page * PER, slice = list.slice(start, start + PER);
-  // the big figure and the bar follow the sort: citations per day when sorting by rate, total citations otherwise
-  const byRate = st.sort === "rate", mval = p => byRate ? p.r : p.c;
+  // the big figure and the bar follow the sort: stars or citations per day when sorting by them, total citations otherwise
+  const byRate = st.sort === "rate", byStars = st.sort === "stars", mval = p => byStars ? (p.h ? p.s : 0) : byRate ? p.r : p.c;
   const max = Math.max(1e-9, ...list.map(mval));
   // competition ranking (1, 2, 2, 4) on the sort key
   let ranks = [];
   const key = KEY[st.sort];
   if (key) {
-    let r = 0, prev = null;
-    for (let i = 0; i < start + slice.length; i++) { const v = key(list[i]); if (v !== prev) { r = i + 1; prev = v; } if (i >= start) ranks.push(r); }
+    let r = 0, prev;
+    for (let i = 0; i < start + slice.length; i++) { const v = key(list[i]); if (!i || v !== prev) { r = i + 1; prev = v; } if (i >= start) ranks.push(v === null ? "–" : r); }
   } else ranks = slice.map((_, i) => start + i + 1);
   $("rows").innerHTML = slice.length ? slice.map((p, i) => {
     const authors = p.n > 1 ? `${esc(p.a)} et al. (${p.n} authors)` : esc(p.a);
     const venue = p.v ? ` · ${esc(p.v)}` : "";
-    const code = p.k ? ` · <a href="${esc(p.k)}" target="_blank" rel="noopener">code</a>` : "";
+    const code = codeLinks(p);
     const org = p.o ? `<span class="org" title="${esc(SRCNAME[p.os] || "")}">${esc(p.o)}${p.os === "a" ? '<span class="cty"> *</span>' : ""}</span>` : `<span class="org inf">Affiliation not found</span>`;
     const cty = p.cc ? `<span class="cty">${esc(cname(p.cc))}</span>` : "";
     const srcT = `Semantic Scholar ${p.cs == null ? "n/a" : p.cs} · OpenAlex ${p.co == null ? "n/a" : p.co}`;
@@ -1058,9 +1091,11 @@ function renderRows(list) {
         <div class="meta">${authors} · ${esc(fdate(p.d))} · arXiv ${esc(p.i)}${venue}${code}</div>
         ${p.g.length ? `<div class="tags">${topicTags(p, 5)}</div>` : ""}</div>
       <div class="who">${org}${cty}</div>
-      <div class="cit">${byRate
-        ? `<div class="num">${fmtRate(p.r)}</div><div class="src">citations/day</div><div class="src" title="${esc(srcT)}">${fmt(p.c)} in ${fmt(p.days)} days</div>`
-        : `<div class="num" title="${esc(srcT)}">${fmt(p.c)}</div><div class="src">citation${p.c === 1 ? "" : "s"}</div><div class="src">${fmtRate(p.r)}/day · ${fmt(p.days)} days</div>`}<div class="cbar"><i style="width:${(100 * mval(p) / max).toFixed(1)}%"></i></div></div>
+      <div class="cit">${byStars
+        ? (p.h ? `<div class="num">${fmt(p.s)}</div><div class="src">${ws(p.s, "GitHub star")}</div>` : `<div class="num nr">–</div><div class="src">no GitHub repo</div>`) + `<div class="src" title="${esc(srcT)}">${pl(p.c, "citation")}</div>`
+        : byRate
+        ? `<div class="num">${fmtRate(p.r)}</div><div class="src">citations/day</div><div class="src" title="${esc(srcT)}">${fmt(p.c)} in ${pl(p.days, "day")}</div>`
+        : `<div class="num" title="${esc(srcT)}">${fmt(p.c)}</div><div class="src">${ws(p.c, "citation")}</div><div class="src">${fmtRate(p.r)}/day · ${pl(p.days, "day")}</div>`}<div class="cbar"><i style="width:${(100 * mval(p) / max).toFixed(1)}%"></i></div></div>
     </div>`;
   }).join("") : `<div class="empty">No papers match these filters.</div>`;
   $("pinfo").textContent = list.length ? `${fmt(start + 1)}–${fmt(start + slice.length)} of ${fmt(list.length)}` : "";
@@ -1127,7 +1162,7 @@ async function load() {
     PARTIAL = `${y}-${String(mo + 1).padStart(2, "0")}`;
     PARTIAL_NOTE = `1–${day} ${MONTHS_L[mo]} only`;
   }
-  $("eyebrow").textContent = `Citations as of ${fdate(META.asof)}`;
+  $("eyebrow").textContent = `Citations and GitHub stars as of ${fdate(META.asof)}`;
   $("lede").textContent = META.sub;
   $("note").textContent = META.note;
   $("asof-foot").textContent = `Data as of ${fdate(META.asof)}`;
