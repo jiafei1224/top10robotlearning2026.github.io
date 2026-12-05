@@ -118,7 +118,7 @@ def save():
             fh.write("\n")
         git("add", "votes.json")
         git("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-            "commit", "-q", "-m", f"Vote tally: {new['voters']} voters")
+            "commit", "-q", "-m", f"Vote tally: {new['voters']} voter{'' if new['voters'] == 1 else 's'}")
         if git("push", "-q", "origin", f"HEAD:{BRANCH}", check=False).returncode == 0:
             print("tally saved")
             return True
