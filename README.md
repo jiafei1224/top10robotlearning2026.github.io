@@ -12,7 +12,7 @@ Each topic tab opens with its top 10. Below that, a statistics section charts pa
 | Topics | Keyword matching on title and abstract: a paper gets a topic when the topic's keywords appear in its title or at least twice in its abstract. A paper can carry several topics; 3,058 papers (30%) fit none of the 20 and appear only under All topics |
 | Citations | The higher of the Semantic Scholar and OpenAlex counts, retrieved 4 Dec 2026 (Google Scholar has no public API) |
 | Citation rate | Citations ÷ days since the first arXiv version, counted to 4 Dec 2026 (minimum 1 day) |
-| Organization / country | The **last author's** first listed affiliation. For 505 highly ranked papers it was read from the paper's own author block on arXiv; for the rest it comes from OpenAlex, which is less reliable |
+| Organization / country | The **last author's** first listed affiliation. For 602 highly ranked papers, including every paper in a top 10 on the site whose author block names an affiliation, it was read from the paper's own author block on arXiv; for the rest it comes from OpenAlex, which is less reliable |
 
 ## Files
 
