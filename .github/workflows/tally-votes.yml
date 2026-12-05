@@ -21,12 +21,14 @@ concurrency:
 
 jobs:
   tally:
-    # vote issues being opened, edited, reopened or deleted; the "invalid" label added or removed; the "vote" label removed
+    # any issue deleted (the event of a deleted issue comes without its labels, so it may have been a vote);
+    # vote issues opened, edited or reopened; the "invalid" label added or removed; the "vote" label removed
     if: >-
       github.event_name != 'issues' ||
+      github.event.action == 'deleted' ||
       (github.event.action == 'unlabeled' && github.event.label.name == 'vote') ||
       (contains(github.event.issue.labels.*.name, 'vote') &&
-       (contains(fromJSON('["opened", "edited", "reopened", "deleted"]'), github.event.action) || github.event.label.name == 'invalid'))
+       (contains(fromJSON('["opened", "edited", "reopened"]'), github.event.action) || github.event.label.name == 'invalid'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

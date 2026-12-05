@@ -21,7 +21,7 @@ Each topic tab opens with its top 10. Below that, a statistics section charts pa
 Each paper has a **Vote** button. It opens a prefilled issue on this repository ([form](.github/ISSUE_TEMPLATE/vote.yml)); submitting the issue casts the vote. The [Tally votes](.github/workflows/tally-votes.yml) workflow then recounts every vote issue, writes the result to `votes.json`, replies to the new issue and closes it.
 
 - Each GitHub account has one vote: its latest. Voting again moves the vote to the new paper.
-- To strike a vote (for example, from an account made only to vote), add the `invalid` label to its issue. The workflow recounts without it.
+- To strike a vote (for example, from an account made only to vote), add the `invalid` label to its issue, or delete the issue. The workflow recounts without it.
 - The recount reads only the arXiv ID from each issue, so a vote for a paper not on the leaderboard is refused with a reply.
 - To close voting, disable the workflow and delete the vote form.
 
