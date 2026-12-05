@@ -58,8 +58,8 @@ nav.tabs a:focus-visible,button:focus-visible,select:focus-visible,input:focus-v
 .tag{font-size:12px;background:var(--chip);border-radius:6px;padding:2px 7px;white-space:nowrap}
 .tag.th{background:var(--mint);color:#0b0b0c}
 .who{font-size:13.5px;line-height:1.35}
-.who b{font-weight:600;display:block}
-.who .org{display:block}
+.who .org{display:block;font-weight:600}
+.who .org.inf{font-weight:400}
 .who .cty{color:var(--mute)}
 .inf{color:var(--mute)}
 .cit{text-align:right}
@@ -278,7 +278,7 @@ function renderRows(list) {
       <div class="main1"><a class="t" href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener">${esc(p.t)}</a>
         <div class="meta">${authors} · ${esc(p.d)} · arXiv ${esc(p.i)}${venue}${code}</div>
         <div class="tags">${th}${tg}</div></div>
-      <div class="who"><b>${esc(p.la)}</b>${org}${cty}</div>
+      <div class="who">${org}${cty}</div>
       <div class="cit"><div class="num">${fmtRate(p.r)}</div><div class="src">citations/day</div><div class="src" title="${esc(srcT)}">${src}</div><div class="cbar"><i style="width:${(100 * p.r / max).toFixed(1)}%"></i></div></div>
     </div>`;
   }).join("") : `<div class="empty">No papers match these filters.</div>`;
@@ -316,7 +316,7 @@ function render() {
   $("fullh").textContent = st.theme === "all" ? "Full leaderboard" : `Full leaderboard: ${t.name.toLowerCase()}`;
   const top = P.filter(p => st.theme === "all" || p.th.includes(st.theme)).sort((a, b) => b.r - a.r || b.c - a.c).slice(0, 10);
   $("top10").innerHTML = top.map((p, i) => {
-    const who = [p.la, p.o, cname(p.cc)].filter(Boolean).map(esc).join(" · ");
+    const who = [p.o, cname(p.cc)].filter(Boolean).map(esc).join(" · ");
     return `<li><span class="n">${i + 1}</span>
       <div><a class="tt" href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener">${esc(p.t)}</a>
       <div class="by">${who}</div></div>
@@ -376,7 +376,7 @@ async function load() {
   for (const p of P) {
     p.days = Math.max(1, Math.round((asof - Date.parse(p.d + "T00:00:00Z")) / 86400000));
     p.r = p.c / p.days;
-    p._s = (p.t + " " + p.a + " " + p.la + " " + (p.o || "")).toLowerCase();
+    p._s = (p.t + " " + p.a + " " + (p.o || "")).toLowerCase();
   }
   $("note").textContent = META.note;
   $("sub").textContent = META.sub;
