@@ -23,7 +23,7 @@ try { if (localStorage.getItem("lb-mode") === "light") document.documentElement.
           (violet is kept for "All topics"); every chart shows one series in the current view's hue. Gold, silver and bronze
           mark ranks 1-3. Decoration (aurora, spectrum lines, icon tiles) mixes the hues. Light mode is its own set of steps, not a flip
    TYPE   Space Grotesk 700 for the title, section heads and ranks; Inter for text and every figure
-   LAYOUT masthead; sticky topic tabs; hero with title and four figures; podium + 4-10; one sticky filter bar scoping the
+   LAYOUT masthead; sticky topic tabs; hero with title and four figures; podium + 4-10; full standings then charts; one sticky filter bar scoping the
           charts and the leaderboard */
 @property --glow1{syntax:"<color>";inherits:true;initial-value:transparent}
 @property --glow2{syntax:"<color>";inherits:true;initial-value:transparent}
@@ -163,6 +163,7 @@ h1 .g{background-image:var(--specT)}
 :root[data-view]:not([data-view=all]) .kicker::before{background:var(--ser)}
 .sh h2,.lbh h2{margin:0;font-size:clamp(26px,3.2vw,38px);line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
 .sh p.sub{margin:8px 0 0;max-width:74ch;color:var(--ink2);font-size:14.5px}
+.stats{margin-top:clamp(32px,4.5vw,52px)}
 
 /* podium: gold, silver and bronze; the winner's frame follows the view */
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -309,7 +310,7 @@ button.blr,a.blr{cursor:pointer}
 .tip .tn{margin-top:8px;font-size:11.5px;color:var(--ink3)}
 
 /* leaderboard */
-.lbh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin:clamp(32px,4.5vw,52px) 0 14px;scroll-margin-top:calc(var(--tb) + 100px)}
+.lbh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin:0 0 14px;scroll-margin-top:calc(var(--tb) + 100px)}
 .count{margin:6px 0 0;font-size:13.5px;color:var(--ink2)}
 .sortl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
 .rows{border-radius:20px;border:1px solid var(--ring);background:var(--surf);box-shadow:var(--shadow);overflow:hidden;container-type:inline-size}
@@ -462,46 +463,8 @@ footer a:hover{text-decoration:underline}
       </div>
     </section>
 
-    <section class="sec rv" aria-labelledby="stath">
+    <section class="sec rv" aria-labelledby="fullh">
       <div class="wrap">
-        <div class="sh"><p class="kicker">Statistics</p><h2 id="stath">By the <span class="g">numbers</span></h2><p class="sub">These filters apply to every chart and to the full leaderboard below. Click a month, country or organization to filter by it, and click it again to clear. Click a topic to switch to it.</p></div>
-        <div class="filters" role="search">
-          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search title, first author or organization" aria-label="Search title, first author or organization"></label>
-          <select id="country" aria-label="Country"></select>
-          <select id="month" aria-label="Month"></select>
-          <div class="chips" id="chips"></div>
-        </div>
-
-        <div class="charts">
-          <figure class="card w8">
-            <figcaption class="ch"><div><h3>Papers per month</h3><p>By first arXiv version. Click a month to filter.</p></div><div class="ca"><button class="tbtn" type="button" data-tv="month" aria-pressed="false">Table</button></div></figcaption>
-            <div id="c-month"></div>
-            <p class="cfoot" id="f-month"></p>
-          </figure>
-          <figure class="card fc">
-            <figcaption class="ch"><div><h3>At a glance</h3><p>For the papers matching the filters</p></div></figcaption>
-            <div class="facts" id="facts"></div>
-          </figure>
-          <figure class="card">
-            <figcaption class="ch"><div><h3>Top countries</h3><p>Last author's organization</p></div><div class="ca"><div class="seg" data-seg="cm" role="group" aria-label="Rank countries by"><button type="button" data-m="n">Papers</button><button type="button" data-m="c">Cites/day</button><button type="button" data-m="s">Stars</button></div><button class="tbtn" type="button" data-tv="countries" aria-pressed="false">Table</button></div></figcaption>
-            <div id="c-countries"></div>
-          </figure>
-          <figure class="card">
-            <figcaption class="ch"><div><h3>Top organizations</h3><p>Last author's organization</p></div><div class="ca"><div class="seg" data-seg="om" role="group" aria-label="Rank organizations by"><button type="button" data-m="n">Papers</button><button type="button" data-m="c">Cites/day</button><button type="button" data-m="s">Stars</button></div><button class="tbtn" type="button" data-tv="orgs" aria-pressed="false">Table</button></div></figcaption>
-            <div id="c-orgs"></div>
-          </figure>
-          <figure class="card tp">
-            <figcaption class="ch"><div><h3 id="h-topics">Top topics</h3><p id="p-topics">Papers per topic</p></div><div class="ca"><button class="tbtn" type="button" data-tv="topics" aria-pressed="false">Table</button></div></figcaption>
-            <div id="c-topics"></div>
-            <p class="cfoot">A paper can carry several topics, or none.</p>
-          </figure>
-          <figure class="card w12">
-            <figcaption class="ch"><div><h3>Citation distribution</h3><p>Papers by total citations so far</p></div><div class="ca"><button class="tbtn" type="button" data-tv="cites" aria-pressed="false">Table</button></div></figcaption>
-            <div id="c-cites"></div>
-            <p class="cfoot">Citations are the higher of the Semantic Scholar and OpenAlex counts.</p>
-          </figure>
-        </div>
-
         <div class="lbh" id="lbh">
           <div><p class="kicker">Standings</p><h2 id="fullh">Full leaderboard</h2><p class="count" id="count"></p></div>
           <label class="sortl">Sort
@@ -515,12 +478,51 @@ footer a:hover{text-decoration:underline}
             </select>
           </label>
         </div>
+        <div class="filters" role="search">
+          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search title, first author or organization" aria-label="Search title, first author or organization"></label>
+          <select id="country" aria-label="Country"></select>
+          <select id="month" aria-label="Month"></select>
+          <div class="chips" id="chips"></div>
+        </div>
         <div class="rows" id="rows"></div>
         <div class="pager">
           <button id="prev" type="button">Previous</button>
           <span id="pinfo" class="pinfo"></span>
           <button id="next" type="button">Next</button>
         </div>
+
+        <section class="stats" aria-labelledby="stath">
+          <div class="sh"><p class="kicker">Statistics</p><h2 id="stath">By the <span class="g">numbers</span></h2><p class="sub">The filters above apply to the full leaderboard and every chart here. Click a month, country or organization to filter by it, and click it again to clear. Click a topic to switch to it.</p></div>
+          <div class="charts">
+            <figure class="card w8">
+              <figcaption class="ch"><div><h3>Papers per month</h3><p>By first arXiv version. Click a month to filter.</p></div><div class="ca"><button class="tbtn" type="button" data-tv="month" aria-pressed="false">Table</button></div></figcaption>
+              <div id="c-month"></div>
+              <p class="cfoot" id="f-month"></p>
+            </figure>
+            <figure class="card fc">
+              <figcaption class="ch"><div><h3>At a glance</h3><p>For the papers matching the filters</p></div></figcaption>
+              <div class="facts" id="facts"></div>
+            </figure>
+            <figure class="card">
+              <figcaption class="ch"><div><h3>Top countries</h3><p>Last author's organization</p></div><div class="ca"><div class="seg" data-seg="cm" role="group" aria-label="Rank countries by"><button type="button" data-m="n">Papers</button><button type="button" data-m="c">Cites/day</button><button type="button" data-m="s">Stars</button></div><button class="tbtn" type="button" data-tv="countries" aria-pressed="false">Table</button></div></figcaption>
+              <div id="c-countries"></div>
+            </figure>
+            <figure class="card">
+              <figcaption class="ch"><div><h3>Top organizations</h3><p>Last author's organization</p></div><div class="ca"><div class="seg" data-seg="om" role="group" aria-label="Rank organizations by"><button type="button" data-m="n">Papers</button><button type="button" data-m="c">Cites/day</button><button type="button" data-m="s">Stars</button></div><button class="tbtn" type="button" data-tv="orgs" aria-pressed="false">Table</button></div></figcaption>
+              <div id="c-orgs"></div>
+            </figure>
+            <figure class="card tp">
+              <figcaption class="ch"><div><h3 id="h-topics">Top topics</h3><p id="p-topics">Papers per topic</p></div><div class="ca"><button class="tbtn" type="button" data-tv="topics" aria-pressed="false">Table</button></div></figcaption>
+              <div id="c-topics"></div>
+              <p class="cfoot">A paper can carry several topics, or none.</p>
+            </figure>
+            <figure class="card w12">
+              <figcaption class="ch"><div><h3>Citation distribution</h3><p>Papers by total citations so far</p></div><div class="ca"><button class="tbtn" type="button" data-tv="cites" aria-pressed="false">Table</button></div></figcaption>
+              <div id="c-cites"></div>
+              <p class="cfoot">Citations are the higher of the Semantic Scholar and OpenAlex counts.</p>
+            </figure>
+          </div>
+        </section>
       </div>
     </section>
   </div>
