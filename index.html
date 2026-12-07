@@ -7,7 +7,7 @@
 <meta name="description" content="A leaderboard of 2026 arXiv robot-learning papers with a top 10 for each of 22 robotics topics, including VLA models and Agentic Robotics, ranked by citations or by citations per day.">
 <meta name="theme-color" content="#0a0c10">
 <meta property="og:title" content="Top 10 in Robot Learning 2026">
-<meta property="og:description" content="10,308 robot-learning papers from 2026 ranked by citations, with a top 10 for each of 22 robotics topics, including VLA models and Agentic Robotics, and charts by month, country, organization and topic.">
+<meta property="og:description" content="10,308 robot-learning papers from 2026 ranked by citations, with a top 10 for each of 22 robotics topics, including VLA models and Agentic Robotics, and charts by month, country or region, organization and topic.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307090d'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%23338ced'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' fill='%23e76624'/%3E%3Crect x='7' y='17' width='8' height='8' rx='2' fill='%2300a888'/%3E%3Crect x='17' y='17' width='8' height='8' rx='2' fill='%23d28e05'/%3E%3C/svg%3E">
 <script>
 document.documentElement.classList.add("js");
@@ -579,7 +579,7 @@ footer a:hover{text-decoration:underline}
         <div class="kpi"><div class="kv"><span class="v" id="k-pap">–</span><span class="kl">papers</span></div><div class="s" id="s-pap">&nbsp;</div></div>
         <div class="kpi"><div class="kv"><span class="v" id="k-cit">–</span><span class="kl">citations</span></div><div class="s" id="s-cit">&nbsp;</div></div>
         <div class="kpi"><div class="kv"><span class="v" id="k-org">–</span><span class="kl">organizations</span></div><div class="s" id="s-org">&nbsp;</div></div>
-        <div class="kpi"><div class="kv"><span class="v" id="k-cty">–</span><span class="kl">countries</span></div><div class="s" id="s-cty">&nbsp;</div></div>
+        <div class="kpi"><div class="kv"><span class="v" id="k-cty">–</span><span class="kl">countries and regions</span></div><div class="s" id="s-cty">&nbsp;</div></div>
       </div>
     </div>
   </section>
@@ -618,7 +618,7 @@ footer a:hover{text-decoration:underline}
         </div>
         <div class="filters" role="search">
           <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search title, first author, organization or arXiv ID" aria-label="Search title, first author, organization or arXiv ID" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></label>
-          <select id="country" aria-label="Country"></select>
+          <select id="country" aria-label="Country or region"></select>
           <select id="month" aria-label="Month"></select>
           <div class="chips" id="chips"></div>
         </div>
@@ -630,7 +630,7 @@ footer a:hover{text-decoration:underline}
         </div>
 
         <section class="stats" aria-labelledby="stath" id="stats">
-          <div class="sh"><div><h2 id="stath">By the numbers</h2><p class="sub">The filters above apply to the full leaderboard and every chart here. Click a month, country or organization to filter by it, and click it again to clear. Click a topic to switch to it.</p></div></div>
+          <div class="sh"><div><h2 id="stath">By the numbers</h2><p class="sub">The filters above apply to the full leaderboard and every chart here. Click a month, a country or region, or an organization to filter by it, and click it again to clear. Click a topic to switch to it.</p></div></div>
           <div class="charts">
             <figure class="card w8">
               <figcaption class="ch"><div><h3>Papers per month</h3><p>By first arXiv version. Click a month to filter.</p></div><div class="ca"><button class="tbtn" type="button" data-tv="month" aria-pressed="false">Table</button></div></figcaption>
@@ -642,7 +642,7 @@ footer a:hover{text-decoration:underline}
               <div class="facts" id="facts"></div>
             </figure>
             <figure class="card">
-              <figcaption class="ch"><div><h3>Top countries</h3><p>Last author's organization</p></div><div class="ca"><div class="seg" data-seg="cm" role="group" aria-label="Rank countries by"><button type="button" data-m="n">Papers</button><button type="button" data-m="c">Cites/day</button><button type="button" data-m="s">Stars</button></div><button class="tbtn" type="button" data-tv="countries" aria-pressed="false">Table</button></div></figcaption>
+              <figcaption class="ch"><div><h3>Top countries and regions</h3><p>Last author's organization</p></div><div class="ca"><div class="seg" data-seg="cm" role="group" aria-label="Rank countries and regions by"><button type="button" data-m="n">Papers</button><button type="button" data-m="c">Cites/day</button><button type="button" data-m="s">Stars</button></div><button class="tbtn" type="button" data-tv="countries" aria-pressed="false">Table</button></div></figcaption>
               <div id="c-countries"></div>
             </figure>
             <figure class="card">
@@ -746,7 +746,10 @@ const pct = (a, b) => (b ? Math.round(100 * a / b) : 0) + "%";
 const fdate = d => `${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
 let regionNames = null;
 try { regionNames = new Intl.DisplayNames(["en"], {type: "region"}); } catch (e) {}
-const cname = cc => { if (!cc) return ""; try { return (regionNames && regionNames.of(cc)) || cc; } catch (e) { return cc; } };
+// Names for places that are not countries are written out here, because browsers disagree on them
+// (Chrome prints "Hong Kong", Firefox "Hong Kong SAR China"). The page calls the list "countries and regions".
+const REGION_NAMES = {HK: "Hong Kong, China", MO: "Macao, China", TW: "Taiwan, China"};
+const cname = cc => { if (!cc) return ""; if (REGION_NAMES[cc]) return REGION_NAMES[cc]; try { return (regionNames && regionNames.of(cc)) || cc; } catch (e) { return cc; } };
 const $ = id => document.getElementById(id);
 const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
 const html = document.documentElement;
@@ -1427,11 +1430,11 @@ function fillSelect(node, opts, cur, all) {
 function renderFilters(list) {
   const cc = new Map();
   for (const p of list) if (p.cc) cc.set(p.cc, (cc.get(p.cc) || 0) + 1);
-  fillSelect($("country"), [...cc].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, `${cname(k)} (${fmt(n)})`]), st.country, "All countries");
+  fillSelect($("country"), [...cc].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, `${cname(k)} (${fmt(n)})`]), st.country, "All countries and regions");
   fillSelect($("month"), MONTHLIST.map(m => [m, MONTHS_L[+m.slice(5) - 1] + (m === PARTIAL ? ` (${PARTIAL_NOTE.replace(/ only$/, "")})` : "")]), st.month, "All months");
   const chips = [];
   if (st.org) chips.push(["org", `Organization: ${st.org}`]);
-  if (st.country) chips.push(["country", `Country: ${cname(st.country)}`]);
+  if (st.country) chips.push(["country", `Country or region: ${cname(st.country)}`]);
   if (st.month) chips.push(["month", `Month: ${MONTHS_L[+st.month.slice(5) - 1]}`]);
   if (st.q) chips.push(["q", `Search: ${st.q}`]);
   $("chips").innerHTML = chips.map(([k, l]) => `<button type="button" data-k="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join("") +
@@ -1598,7 +1601,7 @@ function entityChart(id, list, key, label, mode, sel, pick) {
               : `${label(k)} · ${pl(e.c, "citation")}` + (mode === "n" ? ` · ${fmtRate(e.r)}/day` : ` · ${pl(e.n, "paper")}`),
             note: sel === k ? "Click to clear the filter" : "Click to filter"}
     })),
-    table: {cols: [{h: "#", num: 1}, {h: key === "cc" ? "Country" : "Organization", wide: 1}, {h: "Papers", num: 1}, {h: "Citations", num: 1}, {h: "Cites/day", num: 1}, {h: "Stars", num: 1}],
+    table: {cols: [{h: "#", num: 1}, {h: key === "cc" ? "Country or region" : "Organization", wide: 1}, {h: "Papers", num: 1}, {h: "Citations", num: 1}, {h: "Cites/day", num: 1}, {h: "Stars", num: 1}],
             rows: arr.slice(0, 25).map(([k, e], i) => [i + 1, label(k), fmt(e.n), fmt(e.c), fmtRate(e.r), fmt(e.s)])}
   });
 }
