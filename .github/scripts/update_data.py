@@ -98,6 +98,28 @@ def request(url, body=None, headers=None, tries=5, raw=False):
     raise RuntimeError(f"gave up on {url[:90]}")
 
 
+# OpenAlex appends the country to company names ("Nvidia (United States)"); the list writes them plainly ("NVIDIA")
+COUNTRIES = {"united states", "china", "canada", "germany", "japan", "south korea", "united kingdom", "france", "switzerland", "netherlands",
+             "singapore", "india", "israel", "australia", "italy", "spain", "sweden", "norway", "denmark", "finland", "austria", "belgium",
+             "ireland", "united arab emirates", "saudi arabia", "brazil", "russia", "turkey", "poland", "czechia", "portugal", "greece",
+             "hungary", "slovenia", "mexico", "new zealand", "qatar", "luxembourg", "thailand", "vietnam", "malaysia", "indonesia"}
+ALIASES = {"huawei technologies": "Huawei"}
+
+
+def canonical(name, known):
+    """The organization's name as the list already writes it. `known` maps lower-cased names in use to their spelling."""
+    if name in known.values():
+        return name
+    m = re.match(r"^(.*\S)\s*\(([^()]*)\)$", name)
+    plain = m.group(1) if m else name
+    for candidate in (name, plain):
+        if candidate.casefold() in known:
+            return known[candidate.casefold()]
+        if candidate.casefold() in ALIASES:
+            return ALIASES[candidate.casefold()]
+    return plain if m and m.group(2).casefold() in COUNTRIES else name
+
+
 def norm_title(title):
     return re.sub(r"[^a-z0-9]+", "", unicodedata.normalize("NFKD", title).lower())
 
@@ -206,13 +228,14 @@ def openalex(papers, key, known, searches=300):
     found, orgs = {}, {}
     ids = [p["i"] for p in papers]
     need_org = {p["i"] for p in papers if not p.get("o")}
+    names = {p["o"].casefold(): p["o"] for p in papers if p.get("o")}
 
     def take(i, work):
         found[i] = max(found.get(i, 0), work["cited_by_count"])
         last = (work.get("authorships") or [{}])[-1]
         inst = (last.get("institutions") or [None])[0]
         if i in need_org and inst and inst.get("display_name"):
-            orgs[i] = (inst["display_name"], inst.get("country_code") or "")
+            orgs[i] = (canonical(inst["display_name"], names), inst.get("country_code") or "")
 
     title_of = {p["i"]: norm_title(p["t"]) for p in papers}
     for k in range(0, len(ids), 50):
