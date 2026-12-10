@@ -463,9 +463,13 @@ def main():
         try:
             s2 = semantic_scholar(everything, key)
         except RuntimeError as e:
-            # OpenAlex alone still gives every paper a current count; Semantic Scholar keeps yesterday's
-            print("Semantic Scholar: no counts today:", str(e)[:160])
-            s2, key = {}, ""
+            # a key the service refuses must not leave us with less than no key at all: fall back to the anonymous lookup.
+            # OpenAlex alone still gives every paper a current count; Semantic Scholar keeps its last known ones
+            print("Semantic Scholar: the lookup with the key failed:", str(e)[:160])
+            try:
+                s2, key = semantic_scholar(everything, ""), ""
+            except RuntimeError:
+                s2, key = {}, ""
         try:
             stars = github_stars(everything, token) if token else {}
         except RuntimeError as e:
