@@ -305,13 +305,17 @@ def semantic_scholar(papers, key):
     found = {}
     ids = [p["i"] for p in sorted(papers, key=lambda p: -p["c"])]
     began = time.time()
-    for k in range(0, len(ids), 500):
+    chunks = [ids[k:k + 500] for k in range(0, len(ids), 500)]
+    if not key and len(chunks) > 2:
+        # an anonymous run gets through a batch or two: always the 500 most cited, then a different part each day
+        turn = datetime.date.today().toordinal() % (len(chunks) - 1)
+        chunks = chunks[:1] + chunks[1 + turn:] + chunks[1:1 + turn]
+    for batch in chunks:
         if not key and time.time() - began > 25 * 60:
             break  # anonymous lookups wait a lot; half an hour of that is enough for one day
-        batch = ids[k:k + 500]
         try:
             res = request("https://api.semanticscholar.org/graph/v1/paper/batch?fields=citationCount", {"ids": ["ARXIV:" + i for i in batch]},
-                          {"x-api-key": key} if key else {}, tries=5 if key else 3)
+                          {"x-api-key": key} if key else {}, tries=5 if key else 4)
         except RuntimeError:
             if key:
                 raise
