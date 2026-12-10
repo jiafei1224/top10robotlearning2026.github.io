@@ -1,0 +1,33 @@
+name: Update data
+
+# Once a day: list the papers arXiv has gained, and bring every paper's citations and GitHub stars up to date.
+# The leaderboard covers 2026. The last run is on 5 January 2027; after that the script does nothing,
+# and this workflow can be deleted.
+on:
+  schedule:
+    - cron: "41 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+# one update at a time; the vote tally runs on its own, and both start from the branch as it is
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - name: Add new papers, refresh citations and stars
+        run: python3 .github/scripts/update_data.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # free key from openalex.org; without one OpenAlex gives a hosted runner no allowance
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          # optional: without it the last known Semantic Scholar counts are kept
+          S2_API_KEY: ${{ secrets.S2_API_KEY }}

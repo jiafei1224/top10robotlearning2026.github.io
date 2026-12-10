@@ -16,13 +16,27 @@ Each topic opens with its top 10, followed by a picture of the year (every paper
 | Organization / country or region | The **last author's** first listed affiliation. The place is the one the organization sits in, shown under the name the site uses for it: the list is of countries and regions, and Hong Kong, Macao and Taiwan appear as "Hong Kong, China", "Macao, China" and "Taiwan, China". For 668 highly ranked papers, including every paper in a top 10 on the site whose author block names an affiliation, it was read from the paper's own author block on arXiv. A highly ranked paper that lists no author affiliations but names the organization behind it on its first page (a team byline, or that organization's own website and code links) is credited to that organization. For the rest it comes from OpenAlex, which is less reliable |
 | Votes | Readers' votes for their top paper of 2026, one per GitHub account (see below) |
 
+## Automatic updates
+
+Once a day the [Update data](.github/workflows/update-data.yml) workflow runs `update_data.py` on GitHub's servers. Nothing runs on anyone's own machine.
+
+- **New papers.** It asks arXiv for the cs.RO papers, and the robotics papers in neighbouring categories, submitted since the list last reached, and lists the ones `selection.py` selects. `first_pass_topics.py`, `tag_agentic_robotics.py` and `tag_second_pass.py` give each new paper its topics. A paper already listed is never removed or re-tagged.
+- **Figures.** It refreshes every paper's citations (OpenAlex and Semantic Scholar, the higher of the two) and the stars of its repository, and fills in the organization of a paper that had none once OpenAlex knows it.
+- **Words.** It moves the dates and counts in this README and in the note under the page.
+- **Selection.** The first 10,308 papers were chosen on 4 December 2026 by keyword matching with a script that is not in this repository. `selection.py` holds the phrases rebuilt from that choice (it agrees with it on 90% of the papers that were listed and selects 5% of those that were not), plus "world action model", which the first choice lacked: the papers of the year that carry it were added on the first automatic run.
+- **End.** The leaderboard covers papers first submitted in 2026. arXiv announces the last of them in the first days of January, so the last run is on 5 January 2027; after that the script does nothing and the data stays as it is.
+- **Keys.** The workflow reads two repository secrets: `OPENALEX_API_KEY` (free, from openalex.org; needed, because OpenAlex gives a hosted runner no allowance without one) and `S2_API_KEY` (free, from Semantic Scholar; optional, without it the last known Semantic Scholar counts are kept).
+- **Safety.** If a source returns far less than it should, or the totals fall sharply, the run writes nothing.
+
+To try it without committing: `python3 .github/scripts/update_data.py --dry-run`.
+
 ## Second pass over the topics
 
 The keyword match looks at each topic on its own words, which leaves three kinds of gap. `tag_second_pass.py` closes them. It only adds tags, never removes one, and prints every tag it adds with the rule behind it.
 
-- **VLA models** (`#vla-models`, 1,850 papers): vision-language-action papers rarely say which other topic they belong to, so they have a topic of their own. A paper is tagged when its title names a VLA (the phrase, the abbreviation, or a model named after the family such as StarVLA), or when its abstract mentions VLAs at least twice. A paper whose title names a world action model is not tagged from its abstract alone, because such abstracts mention VLAs to set themselves apart from them.
-- **Phrases that name a topic** but were not among its keywords, in the title or at least twice in the abstract: "sim-and-real" and "real-to-sim" (sim-to-real), "world simulator" (world models), "failure detection", "adversarial attack" and "jailbreak" (safety), "ultrasound" and "catheter" (medical and surgical), "whole-body manipulation" and "loco-manipulation" (mobile manipulation). 119 tags in all. The list is kept narrow: a broad word such as "exploration" tags the wrong papers.
-- **Topics that are kinds of another topic**: a paper tagged Bimanual, Dexterous hands or Mobile manipulation is also tagged Manipulation (96 papers).
+- **VLA models** (`#vla-models`): vision-language-action papers rarely say which other topic they belong to, so they have a topic of their own. A paper is tagged when its title names a VLA (the phrase, the abbreviation, or a model named after the family such as StarVLA), or when its abstract mentions VLAs at least twice. A paper whose title names a world action model is not tagged from its abstract alone, because such abstracts mention VLAs to set themselves apart from them.
+- **Phrases that name a topic** but were not among its keywords, in the title or at least twice in the abstract: "sim-and-real" and "real-to-sim" (sim-to-real), "world simulator" (world models), "failure detection", "adversarial attack" and "jailbreak" (safety), "ultrasound" and "catheter" (medical and surgical), "whole-body manipulation" and "loco-manipulation" (mobile manipulation). The list is kept narrow: a broad word such as "exploration" tags the wrong papers.
+- **Topics that are kinds of another topic**: a paper tagged Bimanual, Dexterous hands or Mobile manipulation is also tagged Manipulation.
 
 `papers.json` stores no abstracts, so the script reads them from a local cache that `--fetch` fills from the arXiv API (about ten minutes):
 
@@ -33,7 +47,7 @@ python3 .github/scripts/tag_second_pass.py --abstracts abstracts.json --write
 
 ## Agentic Robotics
 
-The **Agentic Robotics** tab (`#agentic-robotics`) contains 588 papers identified from the titles in `papers.json`, which does not store abstracts. It covers explicitly agentic robot systems; robot and embodied agents; language-driven robot planning, execution, and tool use; code policies and agent harnesses; and explicitly agentic robotics benchmarks, simulation, and training systems.
+The **Agentic Robotics** tab (`#agentic-robotics`) contains the papers identified from the titles in `papers.json`, which does not store abstracts. It covers explicitly agentic robot systems; robot and embodied agents; language-driven robot planning, execution, and tool use; code policies and agent harnesses; and explicitly agentic robotics benchmarks, simulation, and training systems.
 
 Generic multi-agent reinforcement learning, ordinary VLA models, and perception-only work do not qualify on those terms alone. Non-robotics software agents, game agents, conversational avatars, and telecommunications applications are excluded. The rules are conservative title-based heuristics with documented inclusion and exclusion exceptions, so some borderline matches and omissions remain. Existing topic tags are preserved.
 

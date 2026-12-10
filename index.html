@@ -7,7 +7,7 @@
 <meta name="description" content="A leaderboard of 2026 arXiv robot-learning papers with a top 10 for each of 22 robotics topics, including VLA models and Agentic Robotics, ranked by citations or by citations per day.">
 <meta name="theme-color" content="#0a0c10">
 <meta property="og:title" content="Top 10 in Robot Learning 2026">
-<meta property="og:description" content="10,308 robot-learning papers from 2026 ranked by citations, with a top 10 for each of 22 robotics topics, including VLA models and Agentic Robotics, and charts by month, country or region, organization and topic.">
+<meta property="og:description" content="More than 10,000 robot-learning papers from 2026 ranked by citations, with a top 10 for each of 22 robotics topics, including VLA models and Agentic Robotics, and charts by month, country or region, organization and topic.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307090d'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%23338ced'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' fill='%23e76624'/%3E%3Crect x='7' y='17' width='8' height='8' rx='2' fill='%2300a888'/%3E%3Crect x='17' y='17' width='8' height='8' rx='2' fill='%23d28e05'/%3E%3C/svg%3E">
 <script>
 document.documentElement.classList.add("js");
@@ -1311,8 +1311,9 @@ const sky = (() => {
     wave: false, year: 2026, start: 0, days: 1,
     init() {
       n = P.length; jx = new Float32Array(n); jy = new Float32Array(n); xs = new Float32Array(n); y0 = new Float32Array(n); y1 = new Float32Array(n); yc = new Float32Array(n); inv = new Uint8Array(n);
-      const asof = Date.parse(META.asof + "T00:00:00Z");
-      this.year = +META.asof.slice(0, 4); this.start = Date.UTC(this.year, 0, 1); this.days = Math.max(1, (asof - this.start) / 86400000 + 1);
+      // the time axis ends on the last day of papers the list covers (meta.through), which can trail the day the figures were counted
+      const asof = Date.parse((META.through || META.asof) + "T00:00:00Z");
+      this.year = +(META.through || META.asof).slice(0, 4); this.start = Date.UTC(this.year, 0, 1); this.days = Math.max(1, (asof - this.start) / 86400000 + 1);
       P.forEach((p, i) => { p._i = i; jy[i] = rnd(i, 2); xs[i] = Math.max(0, Math.min(1, ((Date.parse(p.d + "T00:00:00Z") - this.start) / 86400000 + rnd(i, 1)) / this.days)); });
       box.classList.remove("wait");
       ready = true; colours(); size();
@@ -1358,7 +1359,7 @@ function renderHero(list) {
   countTo($("k-cit"), cites);
   countTo($("k-org"), orgs.size);
   countTo($("k-cty"), ctys.size);
-  $("s-pap").textContent = isAll() ? `First posted ${PARTIAL_NOTE ? "1 Jan to " + fdate(META.asof).replace(/ \d{4}$/, "") : "in 2026"}` : `${pct(list.length, P.length)} of all ${fmt(P.length)} papers`;
+  $("s-pap").textContent = isAll() ? `First posted ${PARTIAL_NOTE ? "1 Jan to " + fdate(META.through || META.asof).replace(/ \d{4}$/, "") : "in 2026"}` : `${pct(list.length, P.length)} of all ${fmt(P.length)} papers`;
   $("s-cit").textContent = `${(cites / Math.max(1, list.length)).toFixed(1)} per paper on average`;
   $("s-org").textContent = topO ? `Most papers: ${topO[0]}` : "";
   $("s-org").title = topO ? `${topO[0]}: ${fmt(topO[1])} papers` : "";
@@ -1841,7 +1842,8 @@ async function load() {
   PID = new Map(P.map(p => [p.i, p]));
   buildRanks();
   MONTHLIST = [...new Set(P.map(p => p.d.slice(0, 7)))].sort();
-  const ad = new Date(asof), y = ad.getUTCFullYear(), mo = ad.getUTCMonth(), day = ad.getUTCDate();
+  // the last month is partial when the papers stop before its end; that follows the papers (meta.through), not the day of the count
+  const ad = new Date(Date.parse((META.through || META.asof) + "T00:00:00Z")), y = ad.getUTCFullYear(), mo = ad.getUTCMonth(), day = ad.getUTCDate();
   if (day < new Date(Date.UTC(y, mo + 1, 0)).getUTCDate()) {
     PARTIAL = `${y}-${String(mo + 1).padStart(2, "0")}`;
     PARTIAL_NOTE = `1–${day} ${MONTHS_L[mo]} only`;

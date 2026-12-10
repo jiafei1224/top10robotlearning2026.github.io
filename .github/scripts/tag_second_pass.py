@@ -86,6 +86,34 @@ def named(pattern, title, abstract):
     return f"abstract x{count}" if count >= 2 else None
 
 
+def second_pass(paper, abstract):
+    """Apply the three rules to one paper record, in place. Returns the (topic, rule) pairs it added."""
+    topics = list(paper.get("g") or [])
+    title, added = paper["t"], []
+
+    def add(topic, rule, lead=False):
+        if topic in topics:
+            return
+        topics.insert(0, topic) if lead else topics.append(topic)
+        added.append((topic, rule))
+
+    where = "title" if VLA_NAME.search(title) else named(VLA_MENTION, title, abstract)
+    if where and where != "title" and VLA_CONTRAST.search(title):
+        where = None
+    if where:
+        add(VLA, f"VLA in {where}")
+    for topic, pattern in PHRASES.items():
+        where = named(pattern, title, abstract)
+        if where:
+            add(topic, f"phrase in {where}")
+    for child, parent in IMPLIES.items():
+        if child in topics:
+            # Manipulation leads the topic list wherever it appears
+            add(parent, f"implied by {child}", lead=True)
+    paper["g"] = topics
+    return added
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--abstracts", type=Path, help="local cache of arXiv abstracts (JSON: id -> {t, s})")
@@ -103,30 +131,11 @@ def main():
 
     added = []  # (paper, topic, rule)
     for paper in papers:
-        topics = list(paper.get("g") or [])
-        title, abstract = paper["t"], abstracts.get(paper["i"], {}).get("s", "")
-
-        def add(topic, rule, lead=False):
-            if topic in topics:
-                return
-            topics.insert(0, topic) if lead else topics.append(topic)
+        before = paper.get("g") or []
+        for topic, rule in second_pass(paper, abstracts.get(paper["i"], {}).get("s", "")):
             added.append((paper, topic, rule))
-
-        where = "title" if VLA_NAME.search(title) else named(VLA_MENTION, title, abstract)
-        if where and where != "title" and VLA_CONTRAST.search(title):
-            where = None
-        if where:
-            add(VLA, f"VLA in {where}")
-        for topic, pattern in PHRASES.items():
-            where = named(pattern, title, abstract)
-            if where:
-                add(topic, f"phrase in {where}")
-        for child, parent in IMPLIES.items():
-            if child in topics:
-                # Manipulation leads the topic list wherever it appears
-                add(parent, f"implied by {child}", lead=True)
-        if args.write:
-            paper["g"] = topics
+        if not args.write:
+            paper["g"] = before
 
     by_topic = Counter(topic for _, topic, _ in added)
     totals = Counter(t for p in papers for t in (p.get("g") or []))
