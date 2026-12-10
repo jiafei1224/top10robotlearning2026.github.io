@@ -441,9 +441,14 @@ def main():
     if not args.papers_only:
         oa, orgs = openalex(everything, os.environ.get("OPENALEX_API_KEY", "").strip(), known, args.title_searches)
         key = os.environ.get("S2_API_KEY", "").strip()
-        s2 = semantic_scholar(everything, key) if key else {}
         if not key:
             print("Semantic Scholar: no S2_API_KEY, keeping the last known counts")
+        try:
+            s2 = semantic_scholar(everything, key) if key else {}
+        except RuntimeError as e:
+            # OpenAlex alone still gives every paper a current count; Semantic Scholar keeps yesterday's
+            print("Semantic Scholar: no counts today:", str(e)[:160])
+            s2, key = {}, ""
         try:
             stars = github_stars(everything, token) if token else {}
         except RuntimeError as e:
@@ -454,7 +459,7 @@ def main():
             token_ok = bool(token)
         with_oa = sum(p.get("co") is not None for p in data["papers"])
         with_repo = len({p["h"] for p in everything if p.get("h")})
-        if len(oa) < 0.75 * with_oa or (key and len(s2) < 0.9 * len(data["papers"])) or (token_ok and len(stars) < 0.9 * with_repo):
+        if len(oa) < 0.75 * with_oa or (key and len(s2) < 0.9 * sum(p.get("cs") is not None for p in data["papers"])) or (token_ok and len(stars) < 0.9 * with_repo):
             sys.exit("a source returned far less than it should have: nothing written")
     asof = datetime.date.fromisoformat(data["meta"]["asof"]) if args.papers_only else today
 
