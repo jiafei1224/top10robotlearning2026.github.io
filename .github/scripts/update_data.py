@@ -28,7 +28,8 @@ Sources and what they need
 - OpenAlex: OPENALEX_API_KEY (free). Without a key the daily allowance is shared by everyone behind the same
   address, which on a hosted runner means none is left. Papers OpenAlex files under a publisher's DOI are
   found once by title and remembered in .github/data/openalex_ids.json.
-- Semantic Scholar: S2_API_KEY (free, optional). Without it the last known Semantic Scholar counts are kept.
+- Semantic Scholar: S2_API_KEY (free, optional). Without it the lookup is tried anonymously, which the
+  service usually refuses; the papers it does not answer for keep their last known Semantic Scholar count.
 - GitHub: GITHUB_TOKEN, for stars.
 
 A paper or repository a source does not return keeps its last known figure. If a source returns far less
@@ -296,16 +297,30 @@ def openalex(papers, key, known, searches=300):
 
 
 def semantic_scholar(papers, key):
+    """arXiv id -> citations, 500 papers a request, the most cited first.
+
+    With a key every paper is looked up. Without one the service shares a single allowance among all
+    anonymous callers and usually refuses: the lookup is tried anyway, stops at the first batch that is
+    refused three times, and whatever came back is used."""
     found = {}
-    ids = [p["i"] for p in papers]
+    ids = [p["i"] for p in sorted(papers, key=lambda p: -p["c"])]
+    began = time.time()
     for k in range(0, len(ids), 500):
+        if not key and time.time() - began > 25 * 60:
+            break  # anonymous lookups wait a lot; half an hour of that is enough for one day
         batch = ids[k:k + 500]
-        res = request("https://api.semanticscholar.org/graph/v1/paper/batch?fields=citationCount", {"ids": ["ARXIV:" + i for i in batch]}, {"x-api-key": key})
+        try:
+            res = request("https://api.semanticscholar.org/graph/v1/paper/batch?fields=citationCount", {"ids": ["ARXIV:" + i for i in batch]},
+                          {"x-api-key": key} if key else {}, tries=5 if key else 3)
+        except RuntimeError:
+            if key:
+                raise
+            break
         for i, w in zip(batch, res):
             if w and w.get("citationCount") is not None:
                 found[i] = w["citationCount"]
-        time.sleep(1.1)
-    print(f"Semantic Scholar: {len(found):,} of {len(ids):,} papers")
+        time.sleep(1.1 if key else 3)
+    print(f"Semantic Scholar ({'with a key' if key else 'anonymous'}): {len(found):,} of {len(ids):,} papers" + ("" if key or len(found) else "; refused today, keeping the last known counts"))
     return found
 
 
@@ -441,10 +456,8 @@ def main():
     if not args.papers_only:
         oa, orgs = openalex(everything, os.environ.get("OPENALEX_API_KEY", "").strip(), known, args.title_searches)
         key = os.environ.get("S2_API_KEY", "").strip()
-        if not key:
-            print("Semantic Scholar: no S2_API_KEY, keeping the last known counts")
         try:
-            s2 = semantic_scholar(everything, key) if key else {}
+            s2 = semantic_scholar(everything, key)
         except RuntimeError as e:
             # OpenAlex alone still gives every paper a current count; Semantic Scholar keeps yesterday's
             print("Semantic Scholar: no counts today:", str(e)[:160])

@@ -25,7 +25,7 @@ Once a day the [Update data](.github/workflows/update-data.yml) workflow runs `u
 - **Words.** It moves the dates and counts in this README and in the note under the page.
 - **Selection.** The first 10,308 papers were chosen on 4 December 2026 by keyword matching with a script that is not in this repository. `selection.py` holds the phrases rebuilt from that choice (it agrees with it on 90% of the papers that were listed and selects 5% of those that were not), plus "world action model", which the first choice lacked: the papers of the year that carry it were added on the first automatic run.
 - **End.** The leaderboard covers papers first submitted in 2026. arXiv announces the last of them in the first days of January, so the last run is on 5 January 2027; after that the script does nothing and the data stays as it is.
-- **Keys.** The workflow reads two repository secrets: `OPENALEX_API_KEY` (free, from openalex.org; needed, because OpenAlex gives a hosted runner no allowance without one) and `S2_API_KEY` (free, from Semantic Scholar; optional, without it the last known Semantic Scholar counts are kept).
+- **Keys.** The workflow reads two repository secrets: `OPENALEX_API_KEY` (free, from openalex.org; needed, because OpenAlex gives a hosted runner no allowance without one) and `S2_API_KEY` (free, from Semantic Scholar; optional: without it the lookup is tried anonymously, which Semantic Scholar usually refuses, and papers it does not answer for keep their last known Semantic Scholar count).
 - **Safety.** If a source returns far less than it should, or the totals fall sharply, the run writes nothing.
 
 To try it without committing: `python3 .github/scripts/update_data.py --dry-run`.

@@ -29,5 +29,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # free key from openalex.org; without one OpenAlex gives a hosted runner no allowance
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
-          # optional: without it the last known Semantic Scholar counts are kept
+          # optional: without it Semantic Scholar is tried anonymously and usually refuses
           S2_API_KEY: ${{ secrets.S2_API_KEY }}
