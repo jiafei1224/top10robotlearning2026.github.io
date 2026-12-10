@@ -87,9 +87,11 @@ def request(url, body=None, headers=None, tries=5, raw=False):
             detail = e.read()[:300].decode("utf-8", "replace")
             if "daily_budget" in detail:
                 raise RuntimeError("OpenAlex: today's allowance is used up (set OPENALEX_API_KEY)") from None
-            if e.code in (400, 401, 403, 404) and attempt:
+            limited = e.code == 429 or (e.code == 403 and "rate limit" in detail.lower())
+            if e.code in (400, 401, 403, 404) and attempt and not limited:
                 raise RuntimeError(f"HTTP {e.code} from {url[:80]}: {detail[:120]}") from None
-            wait = 4 * (attempt + 1) * (3 if e.code == 429 else 1)
+            # a service that says "slow down" is given real time: GitHub's secondary limit asks for a minute
+            wait = 30 * (attempt + 1) if limited else 4 * (attempt + 1)
         except (urllib.error.URLError, TimeoutError, ValueError):
             wait = 4 * (attempt + 1)
         time.sleep(wait)
@@ -287,8 +289,8 @@ def semantic_scholar(papers, key):
 def github_stars(papers, token):
     repos = sorted({p["h"] for p in papers if p.get("h")})
     found = {}
-    for k in range(0, len(repos), 100):
-        batch = repos[k:k + 100]
+    for k in range(0, len(repos), 50):
+        batch = repos[k:k + 50]
         parts = []
         for n, full in enumerate(batch):
             owner, _, name = full.partition("/")
@@ -298,6 +300,7 @@ def github_stars(papers, token):
             node = (res.get("data") or {}).get(f"r{n}")
             if node:
                 found[full] = node["stargazerCount"]
+        time.sleep(1.5)  # GitHub limits bursts of GraphQL queries
     print(f"GitHub: {len(found):,} of {len(repos):,} repositories")
     return found
 
@@ -418,10 +421,17 @@ def main():
         s2 = semantic_scholar(everything, key) if key else {}
         if not key:
             print("Semantic Scholar: no S2_API_KEY, keeping the last known counts")
-        stars = github_stars(everything, token) if token else {}
+        try:
+            stars = github_stars(everything, token) if token else {}
+        except RuntimeError as e:
+            # stars are the least of the figures: without them today, the rest still goes out and stars keep yesterday's count
+            print("GitHub: no stars today:", str(e)[:160])
+            stars, token_ok = {}, False
+        else:
+            token_ok = bool(token)
         with_oa = sum(p.get("co") is not None for p in data["papers"])
         with_repo = len({p["h"] for p in everything if p.get("h")})
-        if len(oa) < 0.75 * with_oa or (key and len(s2) < 0.9 * len(data["papers"])) or (token and len(stars) < 0.9 * with_repo):
+        if len(oa) < 0.75 * with_oa or (key and len(s2) < 0.9 * len(data["papers"])) or (token_ok and len(stars) < 0.9 * with_repo):
             sys.exit("a source returned far less than it should have: nothing written")
     asof = datetime.date.fromisoformat(data["meta"]["asof"]) if args.papers_only else today
 
