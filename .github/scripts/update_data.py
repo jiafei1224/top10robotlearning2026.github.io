@@ -301,7 +301,7 @@ def semantic_scholar(papers, key):
 
     With a key every paper is looked up. Without one the service shares a single allowance among all
     anonymous callers and usually refuses: the lookup is tried anyway, stops at the first batch that is
-    refused three times, and whatever came back is used."""
+    refused four times, and whatever came back is used."""
     found = {}
     ids = [p["i"] for p in sorted(papers, key=lambda p: -p["c"])]
     began = time.time()
