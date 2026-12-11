@@ -180,6 +180,9 @@ h1 .tp{color:var(--acc-ink);transition:color .3s}
 .kpi .v{font-size:clamp(22px,2vw,27px);font-weight:700;line-height:1.1;letter-spacing:-.015em}
 .kl{font-size:13.5px;font-weight:600;color:var(--ink2)}
 .kpi .s{margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--ink3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+sub,sup{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}
+sub{bottom:-.28em}
+sup{top:-.42em}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:1020px){.hgrid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.hl,.hr,.hgrid>.kpis{grid-column:1;grid-row:auto}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -738,6 +741,34 @@ const BUCKETS = [[0, 0, "0"], [1, 1, "1"], [2, 4, "2–4"], [5, 9, "5–9"], [10
 const MEDAL = ["Gold", "Silver", "Bronze"];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const fmt = n => Number(n).toLocaleString("en-US");
+/* ---------- titles written with TeX: "$π_{0.7}$" is shown as π with a subscript, not as typed ---------- */
+// arXiv titles carry a little TeX: math between dollar signs, sub- and superscripts, a few commands. texTitle() returns
+// the title as safe HTML (with <sub> and <sup>) and as plain text (for tooltips, the vote issue's title and the search).
+const TEX_SYMBOLS = {infty: "∞", nabla: "∇", varepsilon: "ε", epsilon: "ε", star: "⋆", ast: "∗", circ: "°", ell: "ℓ", times: "×", cdot: "·", pm: "±",
+  alpha: "α", beta: "β", gamma: "γ", delta: "δ", zeta: "ζ", eta: "η", theta: "θ", kappa: "κ", lambda: "λ", mu: "μ", nu: "ν", xi: "ξ", pi: "π", rho: "ρ",
+  sigma: "σ", tau: "τ", phi: "φ", varphi: "φ", chi: "χ", psi: "ψ", omega: "ω", Gamma: "Γ", Delta: "Δ", Theta: "Θ", Lambda: "Λ", Pi: "Π", Sigma: "Σ",
+  Phi: "Φ", Psi: "Ψ", Omega: "Ω", to: "→", rightarrow: "→", leftarrow: "←", approx: "≈", leq: "≤", geq: "≥", neq: "≠", sim: "∼"};
+// sub- and superscripts become private marks first, so the same pass serves both outputs
+const GREEK = {α: "alpha", β: "beta", γ: "gamma", δ: "delta", ε: "epsilon", ζ: "zeta", η: "eta", θ: "theta", κ: "kappa", λ: "lambda", μ: "mu", ν: "nu", ξ: "xi", π: "pi",
+  ρ: "rho", σ: "sigma", τ: "tau", φ: "phi", χ: "chi", ψ: "psi", ω: "omega", Γ: "Gamma", Δ: "Delta", Θ: "Theta", Λ: "Lambda", Π: "Pi", Σ: "Sigma", Φ: "Phi", Ψ: "Psi", Ω: "Omega"};
+const texMarks = s => s
+  .replace(/\\(?:text|math|textsubscript|textsuperscript)?(?:rm|bf|it|sf|tt|cal|bb|normal|subscript|superscript)?\s*(?=\{)/g, m => /subscript/.test(m) ? "_" : /superscript/.test(m) ? "^" : "")
+  .replace(/\\(?:widetilde|tilde|hat|bar|overline|vec|boldsymbol|bm|operatorname|text|mbox)\s*(?=\{)/g, "")
+  .replace(/\\(?:scriptscriptstyle|scriptstyle|displaystyle|textstyle|left|right|,|;|!|:)\s*/g, "")
+  .replace(/\\([A-Za-z]+)\s*/g, (m, name) => TEX_SYMBOLS[name] ?? m)
+  .replace(/\{\}/g, "")
+  .replace(/_\{([^{}]*)\}|_([^\s{}_^$])/g, (m, a, b) => "\u0001" + (a ?? b) + "\u0003")
+  .replace(/\^\{([^{}]*)\}|\^([^\s{}_^$])/g, (m, a, b) => "\u0002" + (a ?? b) + "\u0004")
+  .replace(/[{}]/g, "");
+function texTitle(title) {
+  let t = String(title ?? "").replace(/\\&amp;|\\&/g, "&").replace(/\\%/g, "%").replace(/\\_/g, "_").replace(/\\#/g, "#");
+  t = t.replace(/(\w)--(\w)/g, "$1–$2");  // TeX's double hyphen is an en dash
+  // math spans in full; outside them only what is unmistakable: \textsubscript{..}, \textsuperscript{..} and X^2
+  t = t.replace(/\$([^$]*)\$/g, (m, inner) => texMarks(inner))
+       .replace(/\\text(sub|super)script\{([^{}]*)\}/g, (m, k, a) => k === "sub" ? "\u0001" + a + "\u0003" : "\u0002" + a + "\u0004")
+       .replace(/([A-Za-z0-9)])\^(\d+|\{[^{}]*\})/g, (m, a, b) => a + "\u0002" + b.replace(/[{}]/g, "") + "\u0004");
+  return {html: esc(t).replace(/\u0001/g, "<sub>").replace(/\u0003/g, "</sub>").replace(/\u0002/g, "<sup>").replace(/\u0004/g, "</sup>"), text: t.replace(/[\u0001-\u0004]/g, "")};
+}
 const fmtRate = r => r >= 10 ? r.toFixed(1) : r >= 1 ? r.toFixed(2) : r.toFixed(3);
 const compact = n => n >= 1e6 ? +(n / 1e6).toFixed(1) + "M" : n >= 1e4 ? +(n / 1e3).toFixed(n >= 1e5 ? 0 : 1) + "K" : fmt(n);
 // "medical and surgical robotics" -> "Medical and Surgical Robotics", for the headline
@@ -1066,7 +1097,7 @@ function codeLinks(p) {
 const REPO = "jiafei1224/top10robotlearning2026.github.io";
 const VICON = '<svg class="vico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h16v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M8 13V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v8"/><path d="M10 9l1.5 1.5L14.5 7.5"/></svg>';
 let VOTES = {total: 0, loaded: false};
-const voteUrl = p => `https://github.com/${REPO}/issues/new?template=vote.yml&title=${encodeURIComponent(("Vote: " + p.i + " · " + p.t).slice(0, 180))}&paper=${encodeURIComponent(p.i)}`;
+const voteUrl = p => `https://github.com/${REPO}/issues/new?template=vote.yml&title=${encodeURIComponent(("Vote: " + p.i + " · " + p._p).slice(0, 180))}&paper=${encodeURIComponent(p.i)}`;
 // count: show the paper's votes on the button (left off where the votes are already the big number)
 function voteBtn(p, count = true) {
   const n = p.vt ? `${pl(p.vt, "vote")} so far. ` : "";
@@ -1266,7 +1297,7 @@ const sky = (() => {
   function showCard(p, pin) {
     const j = top.indexOf(p), v = val(p);
     card.innerHTML = `<div class="pr"><span>${j >= 0 ? `Rank ${rk[j]} · ` : ""}${esc(fdate(p.d))}</span><span><b>${mode === "r" ? fmtRate(v) : fmt(v)}</b> ${mode === "r" ? "citations/day" : ws(v, mode === "s" ? "star" : mode === "v" ? "vote" : "citation")}</span></div>
-      <div class="pt">${esc(p.t)}</div><div class="po">${p.o ? esc(p.o) : "Affiliation not found"}${p.cc ? " · " + esc(cname(p.cc)) : ""}</div>
+      <div class="pt">${p._h}</div><div class="po">${p.o ? esc(p.o) : "Affiliation not found"}${p.cc ? " · " + esc(cname(p.cc)) : ""}</div>
       <div class="ph">${matchMedia("(hover:hover)").matches ? "Click the dot to keep this open" : ""}</div>
       <div class="pa"><a class="sbtn" href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener">arXiv${OUT}</a><button type="button" class="sbtn" data-find="${esc(p.i)}">Find in leaderboard</button>${voteBtn(p)}</div>`;
     card.classList.toggle("pin", !!pin); card.classList.add("on");
@@ -1401,7 +1432,7 @@ function renderTop(list) {
   $("podium").innerHTML = top.length ? top.slice(0, 1).map(p => `<article class="pod" data-pid="${esc(p.i)}" style="--i:0">
       <span class="pod-rk r${rk[0]}" data-rank>${rk[0]}</span>
       <div class="pod-b">
-        <a class="pod-t" href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener">${esc(p.t)}</a>
+        <a class="pod-t" href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener">${p._h}</a>
         <div class="pod-o">${who(p)}</div>
         ${p.g.length ? `<div class="tags">${topicTags(p, 4)}</div>` : ""}
         <div class="pod-m">${detail(p)} · ${esc(fdate(p.d))}${codeLinks(p)}</div>
@@ -1411,7 +1442,7 @@ function renderTop(list) {
   // ranks 2-10: one line each, with a rule as long as its share of the leader's figure.
   // by stars, each entry names its repository, so the attribution can be checked
   $("rest").innerHTML = top.slice(1).map((p, i) => `<li data-pid="${esc(p.i)}" style="--f:${(val(p) / max).toFixed(3)};--i:${i + 1}"><span class="rk r${rk[i + 1]}" data-rank>${rk[i + 1]}</span>
-      <div><a class="tt" href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener" title="${esc(p.t)}">${esc(p.t)}</a><div class="o">${p.o ? esc(p.o) : "Affiliation not found"}${p.cc ? " · " + esc(cname(p.cc)) : ""}${byStars ? ` · <a class="repo" href="https://github.com/${esc(p.h)}" target="_blank" rel="noopener">${esc(p.h)}</a>` : ""}</div></div>
+      <div><a class="tt" href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener" title="${esc(p._p)}">${p._h}</a><div class="o">${p.o ? esc(p.o) : "Affiliation not found"}${p.cc ? " · " + esc(cname(p.cc)) : ""}${byStars ? ` · <a class="repo" href="https://github.com/${esc(p.h)}" target="_blank" rel="noopener">${esc(p.h)}</a>` : ""}</div></div>
       <div class="rt"><b data-val>${big(p)}</b><span>${unit(p, true)}</span></div>${voteBtn(p, !byVotes)}</li>`).join("");
   // a change of measure or topic replays the short entrance, so the reshuffle is seen
   const sig = st.view + "|" + st.tm, box = $("top");
@@ -1753,7 +1784,7 @@ function renderRows(list) {
     const cell = (on, text, label, extra = "") => `<div class="nc${on ? " on" : ""}"${extra}><span${on ? " data-val" : ""}>${text}</span><small>${label}</small>${on ? bar : ""}</div>`;
     return `<div class="row${open ? " open" : ""}" data-pid="${esc(p.i)}">
       <div class="rank${rk > 999 ? " xl" : rk > 99 ? " lo" : ""}${medal ? " m" + medal : ""}" data-rank>${rk}</div>
-      <div class="main1"><a class="t" href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener">${esc(p.t)}</a>
+      <div class="main1"><a class="t" href="https://arxiv.org/abs/${esc(p.i)}" target="_blank" rel="noopener">${p._h}</a>
         <div class="meta">${authors} · ${esc(fdate(p.d))} · arXiv ${esc(p.i)}${venue}${code}</div>
         ${p.g.length ? `<div class="tags">${topicTags(p, 5)}</div>` : ""}</div>
       <div class="who">${org}${cty}</div>
@@ -1833,7 +1864,10 @@ async function load() {
   for (const p of P) {
     p.days = Math.max(1, Math.round((asof - Date.parse(p.d + "T00:00:00Z")) / 86400000));
     p.r = p.c / p.days;
-    p._s = (p.t + " " + p.a + " " + (p.o || "") + " " + p.i).toLowerCase();
+    const tt = texTitle(p.t);
+    p._h = tt.html; p._p = tt.text;
+    // the search sees the title as typed, as shown, and with Greek letters spelled out ("π0.7" is found by "pi0.7")
+    p._s = (p.t + " " + p._p + " " + p._p.replace(/[α-ωΑ-Ω]/g, c => GREEK[c] || c) + " " + p.a + " " + (p.o || "") + " " + p.i).toLowerCase();
     p.g = p.g || [];
     p.vt = 0;
     for (const g of p.g) if (g !== "all" && VIEW[g]) VIEW[g].n++;
