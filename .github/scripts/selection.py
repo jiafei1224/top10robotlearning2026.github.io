@@ -7,6 +7,9 @@ in this repository. The phrases below were rebuilt from that choice: among the 1
 selects 90% of the papers that were listed and 5% of those that were not, so it is close to the first
 choice without being identical. It decides only about papers that are not listed yet; nothing is removed.
 
+The list is of robotics papers. is_robotics() says what that means for a paper arXiv does not file under cs.RO
+first; papers that fail it were removed on 11 December 2026 (.github/data/removed.json) and are not listed again.
+
 ADDED_PHRASES are phrases the first choice did not have and should have had. The update asks arXiv for the
 whole year's papers that carry them, so papers missed for that reason are brought in.
 """
@@ -30,8 +33,11 @@ TITLE = r"""benchmark(?:s|ing)?|datasets?|agentic|\bllms?\b|\bvlms?\b|large lang
 ANYWHERE = re.compile(ANYWHERE.replace("\n", ""), re.IGNORECASE)
 TITLE = re.compile(TITLE.replace("\n", ""), re.IGNORECASE)
 
-# a paper outside cs.RO must also be about robots
-ROBOTICS = re.compile(r"robot|embodied|humanoid|manipulat|autonomous driving|self driving|\bvlas?\b|vision language action|navigation|quadruped|legged|drone|\buavs?\b|world action model|physical ai|dexterous|grasp|locomotion|teleoperat")
+# Words by which a paper shows it is about robots. A paper whose primary arXiv category is cs.RO is taken at its word;
+# any other paper must say so itself (see is_robotics).
+ROBOT_WORDS = re.compile(r"robot|embodi|humanoid|manipulat|autonomous (?:driving|vehicles?)|self driving|\bdriving\b|vehicle|drone|\buavs?\b|quadrup|legged|locomotion"
+                         r"|\bvlas?\b|vision language action|world action|dexter|grasp|teleoperat|navigat|physical (?:ai|intelligence)|sim to real|sim2real|exoskeleton"
+                         r"|surgical|actuator|gripper|\bslam\b|aerial|underwater|tactile|end effector|motion planning|bimanual")
 
 # phrases added to the selection after the first snapshot (4 December 2026)
 ADDED_PHRASES = ["world action model"]
@@ -39,6 +45,15 @@ ADDED_PHRASES = ["world action model"]
 
 def norm(text):
     return " ".join(text.lower().replace("-", " ").split())
+
+
+def is_robotics(title, abstract, primary, categories):
+    """Is this a robotics paper? Yes if arXiv files it under cs.RO first, or its title names robots, or its abstract
+    speaks of them: at least twice when the authors cross-listed it to cs.RO, at least three times otherwise."""
+    if primary == "cs.RO" or ROBOT_WORDS.search(norm(title)):
+        return True
+    mentions = len(ROBOT_WORDS.findall(norm(abstract)))
+    return mentions >= (2 if "cs.RO" in categories else 3)
 
 
 def selected(title, abstract):

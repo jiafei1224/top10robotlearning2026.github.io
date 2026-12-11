@@ -9,7 +9,7 @@ Run by .github/workflows/update-data.yml once a day. By hand:
 Step 1, new papers. arXiv is asked for (a) the cs.RO papers submitted since the day the list last reached
 (meta.through), a few days back to catch late announcements, (b) papers in neighbouring categories from the
 same days that speak of robots, and (c) the year's papers that carry a phrase added to the selection after
-the first snapshot. A candidate is listed when selection.py selects it; first_pass_topics.py,
+the first snapshot. A candidate is listed when selection.py finds it is a robotics paper and selects it; first_pass_topics.py,
 tag_agentic_robotics.py and tag_second_pass.py give it its topics. Withdrawn papers are left out. A paper
 already listed is never removed or re-tagged.
 
@@ -61,6 +61,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA, README = ROOT / "papers.json", ROOT / "README.md"
 # arXiv id -> OpenAlex work id, for the papers OpenAlex files under another DOI; found once by title, reused every day
 IDS = ROOT / ".github" / "data" / "openalex_ids.json"
+# papers taken off the list as not being about robots; they are not listed again
+REMOVED = ROOT / ".github" / "data" / "removed.json"
 REPO = os.environ.get("GITHUB_REPOSITORY", "jiafei1224/top10robotlearning2026.github.io")
 BRANCH = os.environ.get("GITHUB_REF_NAME", "main")
 YEAR = 2026
@@ -148,6 +150,7 @@ def arxiv(query, limit=4000):
                 "authors": [" ".join(a.findtext("a:name", "", ATOM).split()) for a in e.findall("a:author", ATOM)],
                 "comment": text("x:comment"), "journal": text("x:journal_ref"),
                 "cats": [c.get("term") for c in e.findall("a:category", ATOM)],
+                "primary": (e.find("x:primary_category", ATOM).get("term") if e.find("x:primary_category", ATOM) is not None else ""),
             })
         if len(entries) < 200:
             break
@@ -174,6 +177,8 @@ def candidates(data, today):
             found.setdefault(e["i"], e)
         time.sleep(3.1)
     have = {p["i"] for p in data["papers"]}
+    if REMOVED.exists():
+        have |= set(json.loads(REMOVED.read_text(encoding="utf-8"))["papers"])
     return [e for e in found.values() if e["i"] not in have], end
 
 
@@ -206,8 +211,7 @@ def new_papers(data, today):
         if re.search(r"withdrawn", e["comment"], re.I) or re.match(r"\s*this (paper|article|submission|manuscript) has been withdrawn", e["abstract"], re.I):
             skipped += 1
             continue
-        robotics = "cs.RO" in e["cats"] or selection.ROBOTICS.search(selection.norm(e["t"] + " " + e["abstract"]))
-        if robotics and selection.selected(e["t"], e["abstract"]):
+        if selection.is_robotics(e["t"], e["abstract"], e["primary"], e["cats"]) and selection.selected(e["t"], e["abstract"]):
             out.append(record(e))
     print(f"new papers: {len(out):,} selected of {len(fresh):,} not yet listed ({skipped} withdrawn)")
     return out, end
@@ -381,11 +385,12 @@ def retext(meta, readme, asof, through, papers):
     note = sub(note, rf"GitHub stars were counted on (?:{day})", f"GitHub stars were counted on {short_date(asof)}", "stars date")
     note = sub(note, r"; [\d,]+ papers \(\d+%\) link one\.", f"; {coded:,} papers ({pct(coded)}%) link one.", "papers with code")
     note = sub(note, r"Affiliation found for [\d,]+ of [\d,]+ papers \(\d+%\)\.", f"Affiliation found for {placed:,} of {n:,} papers ({pct(placed)}%).", "affiliations found")
-    note = sub(note, r"and [\d,]+ papers \(\d+%\) fit none of the 22\.", f"and {untagged:,} papers ({pct(untagged)}%) fit none of the 22.", "untagged papers")
+    topics = re.search(r"fit none of the (\d+)\.", note).group(1)
+    note = sub(note, r"and [\d,]+ papers \(\d+%\) fit none of the \d+\.", f"and {untagged:,} papers ({pct(untagged)}%) fit none of the {topics}.", "untagged papers")
     meta["note"] = note
     meta["asof"], meta["through"] = asof.isoformat(), through.isoformat()
     readme = sub(readme, rf"\| Papers \| [\d,]+ arXiv papers first submitted 1 Jan – (?:{day})", f"| Papers | {n:,} arXiv papers first submitted 1 Jan – {short_date(through)}", "README papers")
-    readme = sub(readme, r"[\d,]+ papers \(\d+%\) fit none of the 22 and appear", f"{untagged:,} papers ({pct(untagged)}%) fit none of the 22 and appear", "README untagged")
+    readme = sub(readme, r"[\d,]+ papers \(\d+%\) fit none of the \d+ and appear", f"{untagged:,} papers ({pct(untagged)}%) fit none of the {topics} and appear", "README untagged")
     readme = sub(readme, rf"OpenAlex counts, retrieved (?:{day})", f"OpenAlex counts, retrieved {short_date(asof)}", "README citations date")
     readme = sub(readme, rf"arXiv version, counted to (?:{day})", f"arXiv version, counted to {short_date(asof)}", "README rate date")
     readme = sub(readme, rf"links as its code, counted (?:{day})", f"links as its code, counted {short_date(asof)}", "README stars date")

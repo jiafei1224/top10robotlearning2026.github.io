@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Top 10 in Robot Learning 2026</title>
-<meta name="description" content="A leaderboard of 2026 arXiv robot-learning papers with a top 10 for each of 22 robotics topics, including VLA models and Agentic Robotics, ranked by citations or by citations per day.">
+<meta name="description" content="A leaderboard of 2026 arXiv robot-learning papers with a top 10 for each of 24 robotics topics, including VLA models and Agentic Robotics, ranked by citations or by citations per day.">
 <meta name="theme-color" content="#0a0c10">
 <meta property="og:title" content="Top 10 in Robot Learning 2026">
-<meta property="og:description" content="More than 10,000 robot-learning papers from 2026 ranked by citations, with a top 10 for each of 22 robotics topics, including VLA models and Agentic Robotics, and charts by month, country or region, organization and topic.">
+<meta property="og:description" content="More than 10,000 robot-learning papers from 2026 ranked by citations, with a top 10 for each of 24 robotics topics, including VLA models and Agentic Robotics, and charts by month, country or region, organization and topic.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307090d'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%23338ced'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' fill='%23e76624'/%3E%3Crect x='7' y='17' width='8' height='8' rx='2' fill='%2300a888'/%3E%3Crect x='17' y='17' width='8' height='8' rx='2' fill='%23d28e05'/%3E%3C/svg%3E">
 <script>
 document.documentElement.classList.add("js");
@@ -563,7 +563,7 @@ footer a:hover{text-decoration:underline}
       <div class="hl">
         <p class="asof" id="eyebrow">arXiv robotics papers, 2026</p>
         <h1 id="h1">Top 10 in <span class="tp" id="h1t">Robot Learning</span> 2026</h1>
-        <p class="lede" id="lede">Every 2026 arXiv robot-learning paper, ranked by citations, with a top 10 for each of 22 robotics topics.</p>
+        <p class="lede" id="lede">Every 2026 arXiv robot-learning paper, ranked by citations, with a top 10 for each of 24 robotics topics.</p>
         <div class="vcta" id="vcta" hidden><button type="button" class="cta" id="votecta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h16v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M8 13V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v8"/><path d="M10 9l1.5 1.5L14.5 7.5"/></svg>Vote for the top paper of 2026</button><span class="vcount" id="vcount"></span></div>
         <div class="loading" id="load" role="status"><span class="spin" aria-hidden="true"></span><span id="loadt">Loading papers…</span></div>
       </div>
@@ -704,16 +704,18 @@ const HUES = ["var(--blue)", "var(--orange)", "var(--aqua)", "var(--yellow)", "v
 // topic label (as stored in papers.json), url slug, and the phrase used in "Top 10 in ..."; most papers first
 const TOPICS = [
   ["Manipulation", "manipulation", "manipulation"],
+  ["Policy learning", "policy-learning", "policy learning"],
   ["VLA models", "vla-models", "VLA models"],
   ["World models", "world-models", "world models"],
+  ["Benchmarks & datasets", "benchmarks-datasets", "benchmarks and datasets"],
   ["Navigation", "navigation", "navigation"],
   ["Safety", "safety", "safety"],
   ["3D & scenes", "3d-scenes", "3D and scene understanding"],
   ["Autonomous driving", "autonomous-driving", "autonomous driving"],
   ["Humanoids", "humanoids", "humanoids"],
   ["Agentic Robotics", "agentic-robotics", "agentic robotics"],
-  ["Locomotion", "locomotion", "locomotion"],
   ["Learning from video", "learning-from-video", "learning from video"],
+  ["Locomotion", "locomotion", "locomotion"],
   ["Dexterous hands", "dexterous-hands", "dexterous hands"],
   ["Aerial robots", "aerial-robots", "aerial robots"],
   ["Multi-robot", "multi-robot", "multi-robot systems"],
@@ -917,7 +919,7 @@ function filterTopics() {
   let shown = 0;
   for (const li of $("tmg").children) { if (!li.dataset.s) continue; li.hidden = !!q && !li.dataset.s.includes(q); if (!li.hidden) shown++; }
   let e = $("tmg").querySelector(".tm-e");
-  if (!shown && !e) { e = el("li", "tm-e"); e.textContent = "No topic matches. There are 22, from manipulation to soft robotics."; $("tmg").append(e); }
+  if (!shown && !e) { e = el("li", "tm-e"); e.textContent = "No topic matches. There are 24, from manipulation to soft robotics."; $("tmg").append(e); }
   else if (shown && e) e.remove();
 }
 function openTopics(from) {

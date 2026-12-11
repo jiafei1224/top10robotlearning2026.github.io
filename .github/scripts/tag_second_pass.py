@@ -11,7 +11,9 @@ three kinds of gap. This pass closes them, in this order:
 
 1. VLA models, a topic of its own: vision-language-action papers rarely say
    which of the other topics they belong to.
-2. Phrases that name a topic but were not among its keywords (PHRASES below).
+2. Phrases that name a topic but were not among its keywords (PHRASES below), and two topics for papers
+   that fit no robot or task: Policy learning (imitation and reinforcement learning, diffusion and flow
+   policies, reward models) and Benchmarks & datasets (ANNOUNCED below).
 3. Topics that are kinds of another topic (IMPLIES below): a bimanual or
    dexterous-hand paper is a manipulation paper even if it never says so.
 
@@ -52,8 +54,28 @@ PHRASES = {
     "Safety": r"failure detection|adversarial (?:attacks?|patch(?:es)?|examples?|textures?|perturbations?|robustness)|jailbreak\w*|backdoor\w*",
     "Medical & surgical": r"ultrasound|catheter\w*|endovascular|needle (?:insertion|steering)|endoscop\w+|laparoscop\w+",
     "Mobile manipulation": r"whole[\s-]body (?:mobile )?manipulation|loco[\s-]?manipulation",
+    # robot foundation models and generalist policies are VLA-family models even when they do not use the word
+    "VLA models": r"(?:robot(?:ic|ics)?|embodied|physical|action|behaviou?r|manipulation|humanoid) foundation models?|foundation models? for (?:robot|embodied|manipulation|humanoid|physical)\w*"
+                  r"|generalist (?:robot(?:ic)? )?polic(?:y|ies)|large behaviou?r models?",
+    "Learning from video": r"video self[\s-]supervised|video pre[\s-]?training|video (?:foundation |generation |diffusion )?models?|video representations?|video[\s-]action (?:pre[\s-]?training|models?)",
+    # how robots are taught, whatever the task: the methods the list is named after
+    "Policy learning": r"imitation learning|behaviou?r(?:al)? cloning|learning from demonstrations?|reinforcement learning|\brl\b|offline rl|q[\s-]learning"
+                       r"|diffusion polic(?:y|ies)|flow[\s-]matching|flow polic(?:y|ies)|visuomotor polic(?:y|ies)|robot polic(?:y|ies)|action chunk(?:s|ing)?|action tokeni[sz]\w+"
+                       r"|policy (?:learning|optimi[sz]ation|gradients?|distillation|improvement|steering)|reward (?:models?|learning|functions?|shaping)|in[\s-]context (?:robot )?learning",
 }
 PHRASES = {topic: re.compile(expression, re.IGNORECASE) for topic, expression in PHRASES.items()}
+
+# Benchmarks & datasets: the words are too common in abstracts to count mentions ("outperforms on three benchmarks"),
+# so the topic applies when the title has one, or when the abstract announces one ("we introduce ... a benchmark")
+# in its first third
+ANNOUNCED = {
+    "Benchmarks & datasets": (
+        r"benchmark(?:s|ing)?|datasets?|simulators?|simulation (?:framework|platform|environment)s?|testbeds?|\bsuite\b|leaderboard|\barena\b"
+        r"|open[\s-]source (?:library|framework|platform|toolkit)|\blibrary\b|toolkit",
+        r"(?:we|this (?:paper|work)) (?:introduce|present|release|propose|build|construct|curate|collect|develop)s? [^.]{0,80}?"
+        r"\b(?:benchmark|dataset|simulator|simulation (?:framework|platform)|testbed|library|toolkit)\b"),
+}
+ANNOUNCED = {topic: (re.compile(t, re.IGNORECASE), re.compile(a, re.IGNORECASE)) for topic, (t, a) in ANNOUNCED.items()}
 
 # a paper tagged with the key is also tagged with the value
 IMPLIES = {"Bimanual": "Manipulation", "Dexterous hands": "Manipulation", "Mobile manipulation": "Manipulation"}
@@ -104,8 +126,18 @@ def second_pass(paper, abstract):
         add(VLA, f"VLA in {where}")
     for topic, pattern in PHRASES.items():
         where = named(pattern, title, abstract)
+        if topic == VLA and where != "title":
+            continue  # a benchmark for generalist policies talks about them in its abstract without being one
         if where:
             add(topic, f"phrase in {where}")
+    for topic, (in_title, announced) in ANNOUNCED.items():
+        if in_title.search(title):
+            add(topic, "phrase in title")
+        else:
+            # a paper that is about its benchmark says so early; a data set mentioned late is a side product
+            m = announced.search(abstract)
+            if m and m.start() <= 0.35 * len(abstract):
+                add(topic, "announced early in abstract")
     for child, parent in IMPLIES.items():
         if child in topics:
             # Manipulation leads the topic list wherever it appears
